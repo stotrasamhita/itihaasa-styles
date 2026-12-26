@@ -55,9 +55,17 @@ for x in flat(r.outline):
     p = r.get_destination_page_number(x)
     if x.title == 'अनुक्रमणिका': continue
     if p is None: off.append(('no page', x.title[:30])); continue
-    body = pages[p].split('\n', 2)[-1] if p < len(pages) else ''
+    body = pages[p].lstrip().split('\n', 1)[-1] if p < len(pages) else ''   # without the running head
     if norm(x.title)[:12] not in norm(pages[p] if p < 6 else body): off.append((p + 1, x.title[:30]))
 print(f'   stranded {stranded[:5]} | link targets {len(T)} of {len(sect)} sections, bookmarks off their heading {len(off)} {off[:3]} | undefined links {undef}')
+links, lost = 0, collections.Counter()
+for p in r.pages:
+    for x in p.get('/Annots') or []:
+        x = x.get_object(); d = x.get('/Dest') or (x['/A'].get('/D') if '/A' in x and x['/A'].get('/S') == '/GoTo' else None)
+        if d is None: continue
+        links += 1; d = d.decode() if isinstance(d, bytes) else d
+        if isinstance(d, str) and d not in D: lost[str(d)] += 1
+print(f'   links {links}, leading nowhere {sum(lost.values())} {list(lost)[:4]}')
 # --- every line of the sources must be found in the PDF
 body = '\n'.join(pages); lines = {norm(x) for x in re.split(r'[\n।॥]', body)}; whole = None; gone = []; total = 0
 for f in sorted(src):

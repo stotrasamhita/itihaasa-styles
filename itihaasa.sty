@@ -4,7 +4,7 @@
 %% Text size, font and page follow VirataParva.tex (12pt, \Large, Sanskrit 2003, 192 x 254 mm).
 %% The book's sources are read as they are; \inputbook only recognises closing lines ("iti ...") on the way.
 \ProvidesPackage{itihaasa}
-\RequirePackage{shloka}
+\RequirePackage{\ifdefined\ItihaasaShloka\ItihaasaShloka\else shloka\fi}   % \def\ItihaasaShloka{...} before loading, for a book whose own macros have another name
 \XeTeXgenerateactualtext=1   % searchable, copyable text in every book
 \RequirePackage[paperwidth=192mm,paperheight=254mm,left=8mm,right=8mm,top=15mm,bottom=14mm,headheight=18pt,headsep=4mm,footskip=8mm]{geometry}
 \RequirePackage{graphicx,fontspec,xcolor,tikz,pgfornament,needspace,fancyhdr,etoolbox}
