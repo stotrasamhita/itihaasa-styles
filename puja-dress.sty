@@ -1,0 +1,92 @@
+%% puja-dress.sty -- dresses puja-vidhanam in the itihaasa-styles design.  Load after \input{preamble}:
+%% \usepackage{../itihaasa-styles/puja-dress}
+%% Changes only the title page, headings, running head and foot, and closing flowers.  Verses, text font, svaras, sankalpa blanks,
+%% name lists and boxes stay with the book's own shloka.sty and preamble.tex.
+\ProvidesPackage{puja-dress}
+\RequirePackage{tikz,pgfornament,needspace,fancyhdr,etoolbox}\usetikzlibrary{calc}
+\newfontfamily\headfont[Script=Devanagari,Mapping=tex-text,Scale=1]{Sanskrit 2003}
+\newcommand{\fs}[2]{\headfont\fontsize{#1}{#2}\selectfont}
+\definecolor{accent}{HTML}{7A1C1C}\definecolor{gold}{HTML}{A67C2A}\definecolor{cream}{HTML}{FFF9EC}
+\colorlet{PujaMaroon}{accent}\colorlet{PujaSaffron}{gold}\colorlet{PujaCream}{cream}   % the info box and notes take the same colours
+% ---------- Devanagari digits
+\ExplSyntaxOn
+\cs_new_protected:Npn \itx_dn:n #1 { \tl_set:Nx \l_tmpa_tl {\int_eval:n{#1}}
+  \tl_map_inline:Nn \l_tmpa_tl { \int_case:nn {##1}{{0}{०}{1}{१}{2}{२}{3}{३}{4}{४}{5}{५}{6}{६}{7}{७}{8}{८}{9}{९}} } }
+\NewDocumentCommand{\dn}{m}{ \group_begin: \itx_dn:n {#1} \group_end: }
+\ExplSyntaxOff
+% ---------- ornaments (boxed once: smaller PDF, and safe inside other pictures)
+\newcommand{\mkbox}[4]{\newsavebox{#1}\AtBeginDocument{\sbox{#1}{\pgfornament[width=#3,color=gold,symmetry=#4]{#2}}}}
+\mkbox{\kA}{61}{37mm}{none}\mkbox{\kB}{61}{37mm}{v}\mkbox{\kC}{61}{37mm}{h}\mkbox{\kD}{61}{37mm}{c}
+\mkbox{\kE}{84}{76mm}{none}\mkbox{\kF}{84}{76mm}{h}
+\mkbox{\kG}{88}{88mm}{none}\mkbox{\kH}{88}{88mm}{h}
+\mkbox{\kL}{15}{6.5mm}{none}\mkbox{\kR}{15}{6.5mm}{v}
+\newcommand{\petal}[4]{\path[#4,rotate=#1](0,0)..controls(#2*.42,#3*.35)and(#2*.42,#3*.72)..(0,#3)..controls(-#2*.42,#3*.72)and(-#2*.42,#3*.35)..cycle;}
+\newcommand{\lotus}[1]{\begin{scope}[scale=#1]
+  \foreach\a in{22.5,67.5,...,359}{\petal{\a}{.95}{1.25}{fill=gold!45,draw=gold,line width=.5pt}}
+  \foreach\a in{0,45,...,359}{\petal{\a}{.82}{1.02}{fill=cream,draw=accent,line width=.6pt}}
+  \fill[accent](0,0)circle(.24);\foreach\a in{0,45,...,359}{\fill[cream](\a:.14)circle(.025);}\end{scope}}
+\newsavebox{\kThree}\newsavebox{\kOne}
+\AtBeginDocument{\sbox{\kThree}{\begin{tikzpicture}[baseline=0]
+    \foreach\s in{-1,1}{\draw[gold,line width=.8pt](\s*1.75,0)--(\s*4.3,0);\fill[gold](\s*1.75,0)circle(1.7pt);\fill[gold](\s*4.3,0)circle(1.3pt);
+      \begin{scope}[shift={(\s*1.12,0)}]\lotus{.33}\end{scope}}\lotus{.5}\end{tikzpicture}}%
+  \sbox{\kOne}{\begin{tikzpicture}\lotus{.21}\end{tikzpicture}}}
+\DeclareRobustCommand{\mdot}{\quad\textcolor{gold}{\raisebox{.25ex}{\scalebox{1.6}{·}}}\quad}
+\newcommand{\lowerby}[2]{\raisebox{-#1}[\height][\depth]{#2}}   % centres text on the ornaments beside it; line height unchanged
+% ---------- full-page opener: {above}{title}{below}
+\newcommand{\opener}[3]{\clearpage\thispagestyle{empty}\openermark{#2}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=10mm]at(current page.north west){\usebox{\kA}};
+    \node[anchor=north east,inner sep=10mm]at(current page.north east){\usebox{\kB}};
+    \node[anchor=south west,inner sep=10mm]at(current page.south west){\usebox{\kC}};
+    \node[anchor=south east,inner sep=10mm]at(current page.south east){\usebox{\kD}};
+    \ifstrempty{#3}{\def\Y{-10mm}}{\def\Y{0mm}}
+    \node[text=accent,align=center,font=\fs{54}{74},inner sep=0pt](T)at($(current page.center)+(0,\Y)$){\fittitle{#2}};
+    \node[anchor=south](U)at($(T.north)+(0,11mm)$){\usebox{\kE}};
+    \node[anchor=south,text=accent,font=\fs{23}{32}](V)at($(U.north)+(0,3mm)$){#1};
+    \begin{scope}[shift={($(V.north)+(0,18mm)$)}]\lotus{1.0}\end{scope}
+    \node[anchor=north](W)at($(T.south)+(0,-11mm)$){\usebox{\kF}};
+    \node[anchor=north,align=center,text=accent,font=\fs{19}{29}]at($(W.south)+(0,-9mm)$){#3};\end{tikzpicture}\mbox{}\clearpage}
+
+\newcommand{\openermark}[1]{}
+% long titles: up to 150mm on one line, slightly smaller if need be, otherwise on two or more lines
+\newcommand{\fittitle}[1]{\setbox0\hbox{\fs{54}{74}#1}\ifdim\wd0<150mm \box0 \else\setbox0\hbox{\fs{42}{58}#1}\ifdim\wd0<155mm \box0
+  \else\begin{minipage}{150mm}\centering\fs{42}{60}#1\end{minipage}\fi\fi}
+\renewcommand{\part}[1]{\begingroup\renewcommand{\openermark}[1]{\phantomsection\addcontentsline{toc}{part}{##1}}\refstepcounter{part}\opener{\Book}{#1}{\partname~\dn{\value{part}}}\endgroup\markboth{}{}}
+\newif\ifTitleDone
+% ---------- contents
+\hypersetup{hidelinks}
+\newcommand{\tocdots}[1]{\enspace{\color{gold}\leaders\hbox to .5em{\hss.\hss}\hfill}\enspace\textcolor{accent}{\dn{#1}}}
+\newcommand{\ornatecontents}{\thispagestyle{opening}\markboth{अनुक्रमणिका}{}%
+  {\centering\color{accent}\fs{29}{40}अनुक्रमणिका\par\vspace{4pt}\usebox{\kG}\par}\vspace{4mm}\begingroup\raggedright\parindent0pt\parskip0pt\@starttoc{toc}\par\endgroup}
+\renewcommand{\l@part}[2]{\par\Needspace{8\baselineskip}\addvspace{22pt}{\centering\color{accent}\fs{21}{28}\raisebox{-.3ex}{\usebox{\kOne}}\enspace #1\enspace\raisebox{-.3ex}{\usebox{\kOne}}\par}\nopagebreak\vspace{4pt}}
+\renewcommand{\l@chapter}[2]{\par\Needspace{3\baselineskip}\addvspace{10pt}\hbox to\linewidth{\fs{17.5}{24}#1\tocdots{#2}}\nopagebreak\vspace{3pt}}
+\renewcommand{\l@section}[2]{\par\hbox to\linewidth{\hskip8mm\fs{13.5}{19}#1\tocdots{#2}}\vspace{2pt}}
+% ---------- two gaps in the plain books
+\ifdefined\@tempboxe\else\newbox\@tempboxe\newbox\@tempboxf\fi   % used by \sixlineindentedshloka; missing from the older copy of shloka.sty in the pujas-*-pdf folders
+\protected\def\pujadots{.\kern.16em.\kern.16em.}                   % Siddhanta has no ellipsis character
+\AtBeginDocument{\let\ldots\pujadots\let\dots\pujadots\let\textellipsis\pujadots}
+\catcode"2026=\active \protected\def…{\pujadots}
+% long compounds: looser word spaces, only in a paragraph that would otherwise run off the page
+\newcommand{\loosenlong}{\setlength{\emergencystretch}{200pt}}\AtBeginDocument{\loosenlong}
+% ---------- headings (same contents entries, bookmarks and marks as before)
+\newcommand{\Book}{पूजा-विधानम्}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}\renewcommand{\sectionmark}[1]{\markright{#1}}
+% a separate puja (individual=true) of 8 pages or more gets a title page from its first \chapt; the length comes from the previous run
+\providecommand{\PujaPages}{0}
+\AtEndDocument{\immediate\write\@auxout{\string\gdef\string\PujaPages{\the\numexpr\value{page}\ifTitleDone-1\fi\relax}}}
+\renewcommand{\chapt}[1]{\ifbool{individual}{\ifTitleDone\else\ifnum\PujaPages>7 \global\TitleDonetrue\opener{॥ श्रीः ॥}{#1}{\Book}\fi\fi}{}\newpage\thispagestyle{opening}\resetShloka\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}%
+  \noindent\begin{minipage}{\linewidth}\centering\parskip4pt\usebox{\kG}\par\vspace{9pt}\color{accent}{\fs{15}{20}\Book\par}\vspace{9pt}%
+  {\fs{31}{42}#1\par}\vspace{8pt}\usebox{\kH}\par\end{minipage}\par\nopagebreak[4]\vspace{9pt}\resetSankalpa}
+\renewcommand{\sect}[1]{\par\needspace{6em}\resetShloka\vspace{12pt}\phantomsection\addcontentsline{toc}{section}{#1}\markright{#1}%
+  {\centering\color{accent}\raisebox{.35ex}{\usebox{\kL}}\enspace\lowerby{3bp}{\fs{20}{28}#1}\enspace\raisebox{.35ex}{\usebox{\kR}}\par}\nopagebreak[4]\vspace{4pt}}
+\let\bookDnsub\dnsub \renewcommand{\dnsub}[1]{\begingroup\color{accent}\bookDnsub{#1}\endgroup\nopagebreak[4]}
+\let\bookUvacha\uvacha \renewcommand{\uvacha}[1]{\begingroup\color{accent}\bookUvacha{#1}\endgroup\nopagebreak[4]}
+\renewcommand{\closesection}{\par\nobreak\vskip10pt\centerline{\usebox{\kThree}}\par}
+\renewcommand{\closesub}{\par\nobreak\vskip6pt\centerline{\usebox{\kOne}}\par}
+% ---------- running head and foot
+\setlength{\headheight}{18pt}   % preamble.tex sets 28pt, which would push the page down
+\newif\ifFront   % front matter: ornaments without a number
+\newcommand{\foot}{\color{accent}\fs{13}{15}\raisebox{.1ex}{\usebox{\kL}}\enspace\ifFront\else\lowerby{3.2bp}{\dn{\value{page}}}\fi\enspace\raisebox{.1ex}{\usebox{\kR}}}
+\fancypagestyle{run}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyhead[C]{\color{accent}\fs{12.5}{15}\leftmark\setbox0\hbox{\rightmark}\ifdim\wd0>0pt \protected@edef\@tempa{\leftmark}\protected@edef\@tempb{\rightmark}\ifx\@tempa\@tempb\else\mdot\rightmark\fi\fi}\fancyfoot[C]{\foot}}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\foot}}
+\pagestyle{run}

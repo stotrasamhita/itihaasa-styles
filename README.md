@@ -9,6 +9,8 @@ The ornate Kindle Scribe design shared by the itihāsa books. Keep this folder b
 
 `itihaasa.sty` draws the title pages, headings, colophons, indexes, heads and feet. Verses are always set by the book's own `shloka.sty`, unmodified.
 
+`puja-dress.sty` gives the same look to `puja-vidhanam`. It changes only the title pages, headings, contents, heads and feet; load it after that book's `preamble.tex`.
+
 | Book | Master file | Build job |
 |---|---|---|
 | Adhyātma Rāmāyaṇa | `AdhyatmaRamayanam/AdhyatmaRamayanam-itihaasa.tex` | `adhyatma` |
@@ -19,6 +21,7 @@ The ornate Kindle Scribe design shared by the itihāsa books. Keep this folder b
 | Bhagavadgītā with padaccheda, and indexes of verses and words | `gita/words/gita-words-itihaasa.tex` | `gitawords` |
 | Rāmāyaṇaratnākara | `RamayanaRatnakara/RamayanaRatnakara-itihaasa.tex` | `ratnakara` |
 | Mahābhārata, one PDF per parva | `Mahabharatam/Mahabharatam-itihaasa.tex` | `mbh01` … `mbh18` |
+| Pūjā-vidhānam, vaidika edition | `puja-vidhanam/pujavidhanam-vaidika-ornate.tex` | `puja` |
 
 ## Building
 
@@ -35,6 +38,8 @@ bash build.sh                 # every proofread book
 A book whose files have not changed since its last build is skipped; `FORCE=1 bash build.sh gita` builds it anyway.
 
 Of the Mahābhārata, only Virāṭaparva (`mbh04`) has been proofread, so only that PDF is published; the other parvas are built only when named.
+
+The separate pūjās are built by `puja-vidhanam/pujas-kindle-scribe-pdf/tex2pdf.sh`, whose template loads the same file.
 
 Each build is checked (`check.py`): the last verse number of every section against the source, TeX errors, missing letters, lines too wide, stranded headings, links and bookmarks. Work files go to `~/.cache/itihaasa`.
 
