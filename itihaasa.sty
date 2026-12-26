@@ -1,0 +1,177 @@
+%% itihaasa.sty -- the ornate Kindle Scribe design ("Shri", with lotus colophons) shared by all the itihasa books.
+%% In a book's master file:   \documentclass[oneside,12pt]{book}\usepackage{../itihaasa-styles/itihaasa}
+%% Verses are set by the book's OWN shloka.sty, loaded unmodified. Never define a verse macro here.
+%% Text size, font and page follow VirataParva.tex (12pt, \Large, Sanskrit 2003, 192 x 254 mm).
+%% The book's sources are read as they are; \inputbook only recognises closing lines ("iti ...") on the way.
+\ProvidesPackage{itihaasa}
+\RequirePackage{shloka}
+\XeTeXgenerateactualtext=1   % searchable, copyable text in every book
+\RequirePackage[paperwidth=192mm,paperheight=254mm,left=8mm,right=8mm,top=15mm,bottom=14mm,headheight=18pt,headsep=4mm,footskip=8mm]{geometry}
+\RequirePackage{graphicx,fontspec,xcolor,tikz,pgfornament,needspace,fancyhdr,etoolbox}
+\usetikzlibrary{calc}
+\RequirePackage[hidelinks,bookmarksopen=true,bookmarksopenlevel=0]{hyperref}
+\setmainfont[Script=Devanagari,Mapping=tex-text]{Sanskrit 2003}
+\newfontfamily\headfont[Script=Devanagari,Mapping=tex-text,Scale=1]{Sanskrit 2003}
+\newfontfamily\latinfont[Scale=1,Path=/usr/share/fonts/truetype/ebgaramond/,Ligatures=TeX,ItalicFont=EBGaramond12-Italic.ttf]{EBGaramond12-Regular.ttf}
+\definecolor{accent}{HTML}{7A1C1C}\definecolor{gold}{HTML}{A67C2A}\definecolor{cream}{HTML}{FFF9EC}
+\parindent0pt \parskip4pt \raggedbottom \frenchspacing \hbadness10000 \vbadness10000
+\newcommand{\fs}[2]{\headfont\fontsize{#1}{#2}\selectfont}   % headings only
+\ifcsdef{l@sanskrit}{\AtBeginDocument{\language\csname l@sanskrit\endcsname\lefthyphenmin2\righthyphenmin2}}{}   % long compounds in prose may break
+\newcommand{\bodysize}{\normalfont\Large\centering}   % as in VirataParva.tex
+% ---------- Devanagari digits
+\ExplSyntaxOn
+\cs_new_protected:Npn \itx_dn:n #1 { \tl_set:Nx \l_tmpa_tl {\int_eval:n{#1}}
+  \tl_map_inline:Nn \l_tmpa_tl { \int_case:nn {##1}{{0}{०}{1}{१}{2}{२}{3}{३}{4}{४}{5}{५}{6}{६}{7}{७}{8}{८}{9}{९}} } }
+\NewDocumentCommand{\dn}{m}{ \group_begin: \itx_dn:n {#1} \group_end: }
+\ExplSyntaxOff
+% ---------- ornaments (boxed once: smaller PDF, and safe inside other pictures)
+\newcommand{\mkbox}[4]{\newsavebox{#1}\AtBeginDocument{\sbox{#1}{\pgfornament[width=#3,color=gold,symmetry=#4]{#2}}}}
+\mkbox{\kA}{61}{37mm}{none}\mkbox{\kB}{61}{37mm}{v}\mkbox{\kC}{61}{37mm}{h}\mkbox{\kD}{61}{37mm}{c}
+\mkbox{\kE}{84}{76mm}{none}\mkbox{\kF}{84}{76mm}{h}
+\mkbox{\kG}{88}{88mm}{none}\mkbox{\kH}{88}{88mm}{h}
+\mkbox{\kL}{15}{6.5mm}{none}\mkbox{\kR}{15}{6.5mm}{v}
+\newcommand{\petal}[4]{\path[#4,rotate=#1](0,0)..controls(#2*.42,#3*.35)and(#2*.42,#3*.72)..(0,#3)..controls(-#2*.42,#3*.72)and(-#2*.42,#3*.35)..cycle;}
+\newcommand{\lotus}[1]{\begin{scope}[scale=#1]
+  \foreach\a in{22.5,67.5,...,359}{\petal{\a}{.95}{1.25}{fill=gold!45,draw=gold,line width=.5pt}}
+  \foreach\a in{0,45,...,359}{\petal{\a}{.82}{1.02}{fill=cream,draw=accent,line width=.6pt}}
+  \fill[accent](0,0)circle(.24);\foreach\a in{0,45,...,359}{\fill[cream](\a:.14)circle(.025);}\end{scope}}
+\newsavebox{\kThree}\newsavebox{\kOne}
+\AtBeginDocument{\sbox{\kThree}{\begin{tikzpicture}[baseline=0]
+    \foreach\s in{-1,1}{\draw[gold,line width=.8pt](\s*1.75,0)--(\s*4.3,0);\fill[gold](\s*1.75,0)circle(1.7pt);\fill[gold](\s*4.3,0)circle(1.3pt);
+      \begin{scope}[shift={(\s*1.12,0)}]\lotus{.33}\end{scope}}\lotus{.5}\end{tikzpicture}}%
+  \sbox{\kOne}{\begin{tikzpicture}\lotus{.21}\end{tikzpicture}}}
+\DeclareRobustCommand{\mdot}{\quad\textcolor{gold}{\raisebox{.25ex}{\scalebox{1.6}{·}}}\quad}
+\newcommand{\lowerby}[2]{\raisebox{-#1}[\height][\depth]{#2}}   % centres text on the ornaments beside it; line height unchanged
+% ---------- switches and state
+\newif\ifRunOn \RunOntrue                         % \RunOnfalse: every section starts on a new page
+\newif\ifListSections                             % \ListSectionstrue: contents list by name; otherwise a grid of numbers per part
+\newif\ifSectOpen \newif\ifMetaWaits \newif\ifNoSectYet
+\newcommand{\Book}{}\newcommand{\Part}{}\newcommand{\Sub}{}\newcommand{\PartIndex}{book}\newcommand{\FootTarget}{idx:book}
+\newcounter{secno}\newcounter{kandano}
+% ---------- ornaments around the headings of shloka.sty (its own macros still do the setting)
+\let\shlokaUvacha\uvacha \let\shlokaDnsub\dnsub
+\renewcommand{\uvacha}[1]{\shlokaUvacha{\color{accent}\raisebox{.3ex}{\usebox{\kL}}\enspace\lowerby{2.9bp}{#1}\enspace\raisebox{.3ex}{\usebox{\kR}}}}
+\renewcommand{\dnsub}[1]{\begingroup\color{accent}\shlokaDnsub{#1}\endgroup\nopagebreak[4]}
+\renewcommand{\closesection}{}                    % sections close with lotuses, see \closeprev
+\providecommand{\closesub}{}\renewcommand{\closesub}{\par\nobreak\vskip6pt\centerline{\usebox{\kOne}}\par}
+% The Virata file's own \onelineindentedshloka can split between its two lines; ask for room first, then call it unchanged.
+\newcommand{\keeponelineindented}{\ifdefined\onelineindentedshloka\ifdefined\parvaOneline\else
+  \global\let\parvaOneline\onelineindentedshloka\gdef\onelineindentedshloka##1##2{\par\Needspace{4\baselineskip}\parvaOneline{##1}{##2}}\fi\fi}
+% ---------- closing line, then lotuses when the section really ends. Both always stay with the last verse.
+\newcommand{\colophon}[1]{\par\nobreak\vskip15pt\noindent\begin{minipage}{\linewidth}\centering
+  \color{accent}\fs{14}{20}\begin{minipage}{.8\linewidth}\centering #1\end{minipage}\end{minipage}\par}
+\newcommand{\parvaend}[1]{\par\nobreak\vskip5pt\centerline{\color{accent}\fs{17}{23}#1}\par}   % "... parva samaptam"
+\newcommand{\closeprev}{\ifSectOpen\par\nobreak\nointerlineskip\vskip12pt\centerline{\usebox{\kThree}}\par\typeout{COUNT \arabic{shlokacount}}\global\SectOpenfalse\fi}
+% ---------- section opening
+\def\stripno#1॥#2\relax{#1}
+\renewcommand{\chapter}[1]{\keeponelineindented\sect{\stripno#1॥\relax}}
+\renewcommand{\chapt}[1]{\gdef\Part{#1}\global\NoSectYettrue}
+\newcommand{\clearmeta}{\gdef\vK{}\gdef\sR{}\gdef\nT{}\gdef\tURL{}\gdef\eURL{}\gdef\sA{}\gdef\sB{}\gdef\sC{}\gdef\sD{}}\clearmeta
+\renewcommand{\sect}[1]{\closeprev\par\ifRunOn\Needspace{75mm}\vspace{12mm}\else\clearpage\thispagestyle{opening}\fi\stepcounter{secno}\resetShloka
+  \markright{\ifdefempty{\Part}{}{\Part\mdot}#1\ifdefempty{\Sub}{}{\mdot\Sub}}\ifMetaWaits\else\clearmeta\fi\global\NoSectYetfalse
+  \phantomsection\hypertarget{s:\PartIndex:\arabic{secno}}{}\pdfbookmark[1]{\ifdefempty{\Sub}{#1}{#1 \Sub}}{b:\PartIndex:\arabic{secno}}\typeout{SECT \thepage}%
+  \ifListSections\ifdefempty{\Sub}{\addtocontents{toc}{\protect\storyline{#1}{\Part}{\thepage}{s:\PartIndex:\arabic{secno}}}}%
+    {\addtocontents{toc}{\protect\storyline{\Sub}{#1}{\thepage}{s:\PartIndex:\arabic{secno}}}}%
+  \else\ifdefstring{\PartIndex}{book}{\addtocontents{toc}{\protect\partentry{#1}{\thepage}{s:book:\arabic{secno}}}}{}\fi\nopagebreak[4]%   target and running title travel with the heading
+  \ifRunOn\else\vspace*{-4mm}\fi\noindent\begin{minipage}{\linewidth}\centering\parskip4pt\usebox{\kG}\par\vspace{9pt}\color{accent}{\fs{15}{20}\Book\ifdefempty{\Part}{}{\mdot\Part}\par}\vspace{9pt}%
+   \ifdefempty{\Sub}{{\fs{31}{42}#1\par}}{{\fs{18.5}{26}#1\par}\vspace{6pt}{\fs{34}{46}\Sub\par}}\vspace{8pt}\usebox{\kH}\par\end{minipage}\par\nopagebreak[4]\vspace{9pt}\nopagebreak[4]%   heading never parts from its first verse
+  \gdef\Sub{}\global\SectOpentrue\bodysize\ifMetaWaits\printmeta\global\MetaWaitsfalse\fi}
+\newcommand{\mastersect}[1]{\typeout{MSECT}\sect{#1}}   % a section opened by the master file, not by a source file
+\let\itxsect\sect
+% "first\textsf{---}second": first small, second large (Gita chapters)
+\def\dashstrip#1\textsf#2\relax{#1}
+\def\dashsplit#1\textsf#2#3\relax{\ifblank{#3}{\itxsect{#1}}{\xdef\Sub{\expandafter\noexpand\dashstrip#3\relax}\itxsect{#1}}}
+\newcommand{\dashsect}[1]{\dashsplit#1\textsf{}\relax}
+% ---------- source note (RamayanaRatnakara)
+\newcommand{\src}[4]{\gdef\sA{#1}\gdef\sB{#2}\gdef\sC{#3}\gdef\sD{#4}}
+\newcommand{\vakta}[1]{\gdef\vK{#1}}\newcommand{\shrota}[1]{\gdef\sR{#1}}\newcommand{\tags}[1]{}\newcommand{\notes}[1]{\gdef\nT{#1}}
+\newcommand{\textlink}[1]{\gdef\tURL{#1}}\newcommand{\translink}[1]{\gdef\eURL{#1}}
+\newcommand{\more}[1]{\ifdefempty{#1}{}{\mdot\mbox{#1}}}
+\newcommand{\printmeta}{\par{\centering\fs{13}{19}\sA\more{\sB}\more{\sC}\more{\sD}\par
+  \ifboolexpr{test{\ifdefempty{\vK}} and test{\ifdefempty{\sR}}}{}{\vspace{2pt}\ifdefempty{\vK}{}{\textcolor{accent}{वक्ता} — \vK}\ifdefempty{\sR}{}{\qquad\textcolor{accent}{श्रोता} — \sR}\par}%
+  \ifdefempty{\nT}{}{\vspace{8pt}\begin{minipage}{.8\linewidth}\centering\latinfont\itshape\fontsize{12.5}{16}\selectfont\strut\nT\strut\end{minipage}\par}%
+  \ifboolexpr{test{\ifdefempty{\tURL}} and test{\ifdefempty{\eURL}}}{}{\vspace{7pt}\ifdefempty{\tURL}{}{\href{\tURL}{\textcolor{accent}{\underline{मूलम्}}}}\ifdefempty{\eURL}{}{\qquad\href{\eURL}{\textcolor{accent}{\underline{अनुवादः}}}}\par}}\vspace{3pt}}
+% notes given before the first \sect of a chapter wait for its heading
+\newcommand{\storymeta}{\ifNoSectYet\global\MetaWaitstrue\else\printmeta\fi}
+% ---------- running heads and feet.  Tapping the head opens the part's index; the foot of an index page opens the contents.
+\newcommand{\pno}{\dn{\value{page}}}
+\newcommand{\foot}{\color{accent}\fs{13}{15}\raisebox{.1ex}{\usebox{\kL}}\enspace\lowerby{3.2bp}{\pno}\enspace\raisebox{.1ex}{\usebox{\kR}}}
+\fancypagestyle{run}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyhead[C]{\hyperlink{idx:\PartIndex}{\color{accent}\fs{12.5}{15}\rightmark}}\fancyfoot[C]{\foot}}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\hyperlink{\FootTarget}{\foot}}}
+\pagestyle{run}
+% ---------- full-page opener: {above}{title}{below}
+\newcommand{\opener}[3]{\clearpage\thispagestyle{empty}\phantomsection\pdfbookmark[0]{#2}{p\thepage}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=10mm]at(current page.north west){\usebox{\kA}};
+    \node[anchor=north east,inner sep=10mm]at(current page.north east){\usebox{\kB}};
+    \node[anchor=south west,inner sep=10mm]at(current page.south west){\usebox{\kC}};
+    \node[anchor=south east,inner sep=10mm]at(current page.south east){\usebox{\kD}};
+    \ifstrempty{#3}{\def\Y{-10mm}}{\def\Y{0mm}}
+    \node[text=accent,align=center,font=\fs{54}{74},inner sep=0pt](T)at($(current page.center)+(0,\Y)$){#2};
+    \node[anchor=south](U)at($(T.north)+(0,11mm)$){\usebox{\kE}};
+    \node[anchor=south,text=accent,font=\fs{23}{32}](V)at($(U.north)+(0,3mm)$){#1};
+    \begin{scope}[shift={($(V.north)+(0,18mm)$)}]\lotus{1.0}\end{scope}
+    \node[anchor=north](W)at($(T.south)+(0,-11mm)$){\usebox{\kF}};
+    \node[anchor=north,align=center,text=accent,font=\fs{19}{29}]at($(W.south)+(0,-9mm)$){#3};\end{tikzpicture}\mbox{}\clearpage}
+% ---------- parts.  \bookpart{id}{above}{title}{below}: title page, then the grid of its sections (counted on the previous run)
+\newcommand{\itxcount}[2]{\global\csdef{itx@n@#1}{#2}}
+\newcommand{\closepart}{\ifdefstring{\PartIndex}{book}{}{\immediate\write\@auxout{\string\itxcount{\PartIndex}{\arabic{secno}}}}}
+\newcommand{\bookpart}[4]{\closeprev\clearpage\closepart\xdef\PartIndex{#1}\setcounter{secno}{0}\gdef\Part{#3}\opener{#2}{#3}{#4}%
+  \addtocontents{toc}{\protect\partentry{#3}{\thepage}{idx:\PartIndex}}%
+  \ifcsdef{itx@n@#1}{\expandafter\indexgrid\expandafter{\Part}{\csuse{itx@n@#1}}}{}}
+\newcommand{\kanda}[1]{\stepcounter{kandano}\bookpart{k\arabic{kandano}}{\Book}{#1}{}}     % \let\chapt\kanda where a source file's \chapt is a kanda
+\newcommand{\storypart}[2]{\closeprev\clearpage\gdef\Part{}\gdef\Book{#2}\addtocontents{toc}{\protect\partline{#2}}\opener{#1}{#2}{}}
+\AtEndDocument{\closeprev\clearpage\closepart}
+% grid of numbers
+\newcounter{gridn}
+\newcommand{\gridcell}[1]{\hyperlink{s:\PartIndex:#1}{\begin{tikzpicture}[baseline=0]\node[fill=accent,text=cream,minimum width=\cellw,minimum height=12.6mm,inner sep=0pt,rounded corners=2pt,font=\fs{17}{20}]{\dn{#1}};\end{tikzpicture}}}
+\newcommand{\indexgrid}[2]{\clearpage\gdef\FootTarget{idx:book}\thispagestyle{opening}\markright{#1}\phantomsection\hypertarget{idx:\PartIndex}{}\pdfbookmark[1]{अनुक्रमणिका}{i:\PartIndex}%
+ {\centering\color{accent}\fs{29}{40}#1\par\vspace{4pt}\usebox{\kG}\par}\vspace{7mm}%
+ \begingroup\ifnum#2>104 \def\cols{10}\def\cellw{15.6mm}\else\def\cols{8}\def\cellw{16.6mm}\fi\setcounter{gridn}{0}%
+ \setbox0\hbox{}\loop\ifnum\value{gridn}<#2 \stepcounter{gridn}\setbox0\hbox{\unhbox0\ifdim\wd0>0pt\hskip2.2mm\fi\gridcell{\arabic{gridn}}}%
+   \ifnum\numexpr\value{gridn}/\cols*\cols=\value{gridn}\relax\gridrow\else\ifnum\value{gridn}=#2 \setbox0\hbox to\dimexpr\cellw*\cols+2.2mm*\cols-2.2mm\relax{\unhbox0\hss}\gridrow\fi\fi\repeat\endgroup
+ \ifnum#2>24 \clearpage\gdef\FootTarget{idx:\PartIndex}\fi}   % a short index shares its page with the first section
+\newcommand{\gridrow}{\par\hbox to\linewidth{\hss\box0\hss}\nointerlineskip\vskip2.7mm\setbox0\hbox{}}
+% ---------- contents
+\newcommand{\partline}[1]{\par\addvspace{20pt}{\centering\color{accent}\fs{20}{27}\raisebox{-.3ex}{\usebox{\kOne}}\enspace #1\enspace\raisebox{-.3ex}{\usebox{\kOne}}\par}\nopagebreak\vspace{6pt}}
+\newcommand{\dotsto}[1]{\enspace{\color{gold}\leaders\hbox to .5em{\hss.\hss}\hfill}\enspace\textcolor{accent}{\dn{#1}}}
+\newcommand{\storyline}[4]{\par\addvspace{9pt}\noindent\hyperlink{#4}{\parbox{\linewidth}{\fs{17}{23}#1\dotsto{#3}\ifblank{#2}{}{\\[-1pt]{\fs{12.5}{16}\color{accent}#2}}}}\par}
+\newcommand{\partentry}[3]{\par\addvspace{20pt}\hyperlink{#3}{\hbox to\linewidth{\hskip8mm\fs{22}{30}#1\dotsto{#2}\hskip8mm}}\par}
+\newcommand{\storycontents}{\clearpage\thispagestyle{opening}\markright{अनुक्रमणिका}\phantomsection\hypertarget{idx:book}{}\pdfbookmark[0]{अनुक्रमणिका}{toc}%
+  {\centering\color{accent}\fs{29}{40}अनुक्रमणिका\par\vspace{4pt}\usebox{\kG}\par}\vspace{4mm}\@starttoc{toc}\clearpage}
+% ---------- reading the sources.  \inputbook{file} writes a passing copy in which closing lines are tagged, and reads that.
+\newcommand{\inputbook}[1]{\typeout{FILE\ifx\chapt\sect[s]\else\ifx\chapt\itxsect[s]\fi\fi\space#1}\itxtag{#1}\@@input\jobname-tagged.tmp\relax}
+\ExplSyntaxOn
+\ior_new:N \g_itx_in  \iow_new:N \g_itx_out
+\bool_new:N \g_itx_in_bool  \tl_new:N \g_itx_tl  \tl_new:N \l_itx_file_tl
+\regex_const:Nn \c_itx_open_regex { \A\s*\{?\s*(॥\s*(इति|इत्य|ॐ\s*तत्\s*सत्|ॐ\s*तत्\s*सदिति)|इत्यार्षे|इति\s*श्री) }
+\regex_const:Nn \c_itx_parva_regex { \A[^\\\{\}\%]*पर्व\s*समाप्तम् }
+\regex_const:Nn \c_itx_stop_regex { \A\s*(\\|\Z) }
+\cs_new_protected:Npn \itx_out:n #1 { \iow_now:Nn \g_itx_out {#1} }
+\cs_generate_variant:Nn \itx_out:n { e }
+\cs_new_protected:Npn \itx_flush:
+  { \regex_replace_once:nnN { \A\s*\{?\s*(.*?)\s*\}?\s*\Z } { \1 } \g_itx_tl
+    \itx_out:e { \c_backslash_str colophon \c_left_brace_str \exp_not:V \g_itx_tl \c_right_brace_str }
+    \typeout{COLOPHON} \bool_gset_false:N \g_itx_in_bool \tl_gclear:N \g_itx_tl }
+\cs_new_protected:Npn \itx_add:n #1
+  { \tl_set:Nn \l_tmpa_tl {#1} \regex_replace_once:nnN { \%.*\Z } { } \l_tmpa_tl
+    \tl_gput_right:Ne \g_itx_tl { \exp_not:V \l_tmpa_tl \c_space_tl } }
+\cs_new_protected:Npn \itx_plain:n #1   % cheap test first: nearly every line is a verse
+  { \bool_set_false:N \l_tmpa_bool
+    \clist_map_inline:nn { इति, इत्य, तत्, समाप्तम् } { \str_if_in:nnT {#1} {##1} { \bool_set_true:N \l_tmpa_bool \clist_map_break: } }
+    \bool_if:NTF \l_tmpa_bool
+      { \regex_match:NnTF \c_itx_open_regex {#1} { \bool_gset_true:N \g_itx_in_bool \itx_add:n {#1} }
+        { \regex_match:NnTF \c_itx_parva_regex {#1} { \itx_out:e { \c_backslash_str parvaend \c_left_brace_str \exp_not:n {#1} \c_right_brace_str } } { \itx_out:n {#1} } } }
+      { \itx_out:n {#1} } }
+\cs_new_protected:Npn \itx_line:n #1
+  { \bool_if:NTF \g_itx_in_bool
+      { \regex_match:NnTF \c_itx_stop_regex {#1} { \itx_flush: \itx_plain:n {#1} } { \itx_add:n {#1} } }
+      { \itx_plain:n {#1} } }
+\NewDocumentCommand{\itxtag}{m}
+  { \file_if_exist:nTF {#1.tex} { \tl_set:Nn \l_itx_file_tl {#1.tex} } { \tl_set:Nn \l_itx_file_tl {#1} }
+    \iow_open:Nn \g_itx_out { \jobname-tagged.tmp } \bool_gset_false:N \g_itx_in_bool \tl_gclear:N \g_itx_tl
+    \exp_args:NNV \ior_open:Nn \g_itx_in \l_itx_file_tl
+    \ior_str_map_inline:Nn \g_itx_in { \itx_line:n {##1} }
+    \bool_if:NT \g_itx_in_bool { \itx_flush: }
+    \ior_close:N \g_itx_in \iow_close:N \g_itx_out }
+\ExplSyntaxOff
