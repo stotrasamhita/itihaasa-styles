@@ -119,7 +119,9 @@
 \newcommand{\bookpart}[4]{\closeprev\clearpage\closepart\xdef\PartIndex{#1}\setcounter{secno}{0}\gdef\Part{#3}\opener{#2}{#3}{#4}%
   \addtocontents{toc}{\protect\partentry{#3}{\thepage}{idx:\PartIndex}}%
   \ifcsdef{itx@n@#1}{\expandafter\indexgrid\expandafter{\Part}{\csuse{itx@n@#1}}}{}}
-\newcommand{\kanda}[1]{\stepcounter{kandano}\bookpart{k\arabic{kandano}}{\Book}{#1}{}}     % \let\chapt\kanda where a source file's \chapt is a kanda
+% \kandadhyana{number}{line}{line}: a verse for the title page of that kanda, set by the book's own \twolineshloka* (see ramayana-dhyana.tex)
+\newcommand{\kandadhyana}[3]{\csgdef{itx@dhyana@#1}{\begin{minipage}{150mm}\bodysize\centering\twolineshloka*{#2}{#3}\end{minipage}}}
+\newcommand{\kanda}[1]{\stepcounter{kandano}\ifcsdef{itx@dhyana@\arabic{kandano}}{\bookpart{k\arabic{kandano}}{\Book}{#1}{\csuse{itx@dhyana@\arabic{kandano}}}}{\bookpart{k\arabic{kandano}}{\Book}{#1}{}}}     % \let\chapt\kanda where a source file's \chapt is a kanda
 \newcommand{\storypart}[2]{\closeprev\clearpage\gdef\Part{}\gdef\Book{#2}\addtocontents{toc}{\protect\partline{#2}}\opener{#1}{#2}{}}
 \AtEndDocument{\closeprev\clearpage\closepart}
 % grid of numbers

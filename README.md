@@ -45,6 +45,7 @@ Each build is checked (`check.py`): the last verse number of every section again
 
 In a master file:
 
+- `\input{../itihaasa-styles/ramayana-dhyana}` puts a dhyāna-śloka on each kāṇḍa's title page (the three Vālmīki editions); `\kandadhyana{number}{line}{line}` sets one.
 - `\RunOnfalse` starts every section on a new page (Gītā, Ratnākara); otherwise sections follow on.
 - `\ListSectionstrue` gives a contents list by name; otherwise each part gets a grid of numbers.
 - `\def\ItihaasaShloka{hypershloka}` before the style is loaded names the book's own verse macros, if they are not in `shloka.sty` (Gītā words).
