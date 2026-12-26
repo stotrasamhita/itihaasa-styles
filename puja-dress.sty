@@ -71,11 +71,15 @@
 % ---------- headings (same contents entries, bookmarks and marks as before)
 \newcommand{\Book}{पूजा-विधानम्}
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}\renewcommand{\sectionmark}[1]{\markright{#1}}
+% in the big book a puja follows on from the one before, unless the page has less room than \PujaRoom (heading and first few lines)
+\newlength{\PujaRoom}\setlength{\PujaRoom}{255pt}
+\newif\ifFollowsOn   % then the heading leaves out the top rule and the book name
+\newcommand{\startpuja}{\FollowsOnfalse\ifbool{individual}{\newpage\thispagestyle{opening}}{\par\Needspace{\PujaRoom}\ifdim\pagegoal=\maxdimen\thispagestyle{opening}\else\FollowsOntrue\vspace{20pt}\fi}}
 % a separate puja (individual=true) of 8 pages or more gets a title page from its first \chapt; the length comes from the previous run
 \providecommand{\PujaPages}{0}
 \AtEndDocument{\immediate\write\@auxout{\string\gdef\string\PujaPages{\the\numexpr\value{page}\ifTitleDone-1\fi\relax}}}
-\renewcommand{\chapt}[1]{\ifbool{individual}{\ifTitleDone\else\ifnum\PujaPages>7 \global\TitleDonetrue\opener{॥ श्रीः ॥}{#1}{\Book}\fi\fi}{}\newpage\thispagestyle{opening}\resetShloka\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}%
-  \noindent\begin{minipage}{\linewidth}\centering\parskip4pt\usebox{\kG}\par\vspace{9pt}\color{accent}{\fs{15}{20}\Book\par}\vspace{9pt}%
+\renewcommand{\chapt}[1]{\ifbool{individual}{\ifTitleDone\else\ifnum\PujaPages>7 \global\TitleDonetrue\opener{॥ श्रीः ॥}{#1}{\Book}\fi\fi}{}\startpuja\resetShloka\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}%
+  \noindent\begin{minipage}{\linewidth}\centering\parskip4pt\color{accent}\ifFollowsOn\else\usebox{\kG}\par\vspace{9pt}{\fs{15}{20}\Book\par}\vspace{9pt}\fi%
   {\fs{31}{42}#1\par}\vspace{8pt}\usebox{\kH}\par\end{minipage}\par\nopagebreak[4]\vspace{9pt}\resetSankalpa}
 \renewcommand{\sect}[1]{\par\needspace{6em}\resetShloka\vspace{12pt}\phantomsection\addcontentsline{toc}{section}{#1}\markright{#1}%
   {\centering\color{accent}\raisebox{.35ex}{\usebox{\kL}}\enspace\lowerby{3bp}{\fs{20}{28}#1}\enspace\raisebox{.35ex}{\usebox{\kR}}\par}\nopagebreak[4]\vspace{4pt}}
@@ -87,6 +91,11 @@
 \setlength{\headheight}{18pt}   % preamble.tex sets 28pt, which would push the page down
 \newif\ifFront   % front matter: ornaments without a number
 \newcommand{\foot}{\color{accent}\fs{13}{15}\raisebox{.1ex}{\usebox{\kL}}\enspace\ifFront\else\lowerby{3.2bp}{\dn{\value{page}}}\fi\enspace\raisebox{.1ex}{\usebox{\kR}}}
-\fancypagestyle{run}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyhead[C]{\color{accent}\fs{12.5}{15}\leftmark\setbox0\hbox{\rightmark}\ifdim\wd0>0pt \protected@edef\@tempa{\leftmark}\protected@edef\@tempb{\rightmark}\ifx\@tempa\@tempb\else\mdot\rightmark\fi\fi}\fancyfoot[C]{\foot}}
+% running head: puja and section.  In the big book, where pujas share pages, it names the puja in progress at the top of the page
+\newcommand{\headmarks}{\protected@edef\@tempa{\leftmark}\protected@edef\@tempb{\rightmark}%
+  \ifbool{individual}{}{\protected@edef\@tempa{\expandafter\@leftmark\topmark\@empty\@empty}\protected@edef\@tempc{\expandafter\@leftmark\firstmark\@empty\@empty}%
+    \ifx\@tempa\@tempc\else\protected@edef\@tempb{\expandafter\@rightmark\topmark\@empty\@empty}\fi}%
+  \@tempa\setbox0\hbox{\@tempb}\ifdim\wd0>0pt \ifx\@tempa\@tempb\else\mdot\@tempb\fi\fi}
+\fancypagestyle{run}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyhead[C]{\color{accent}\fs{12.5}{15}\headmarks}\fancyfoot[C]{\foot}}
 \fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\foot}}
 \pagestyle{run}
