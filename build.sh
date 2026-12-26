@@ -4,7 +4,7 @@
 # jobs: adhyatma valmiki gitapress tokunaga gita gitawords ratnakara mbh04 puja, and by name only (not proofread yet) the other parvas mbh01 ... mbh18.
 # Work files go to ~/.cache/itihaasa, so the repositories stay clean.
 # ROOT=... builds from another copy of the repositories; PDFs land beside each master file (Mahabharata: in itihaasa-parvas/).
-H="$(cd "$(dirname "$0")" && pwd)"; export H ROOT="${ROOT:-$(dirname "$H")}" W=$HOME/.cache/itihaasa max_print_line=10000; mkdir -p "$W"
+H="$(cd "$(dirname "$0")" && pwd)"; export H ROOT="${ROOT:-$(dirname "$H")}" W="${W:-$HOME/.cache/itihaasa${ROOT:+-root}}" max_print_line=10000; mkdir -p "$W"
 ALL="puja ratnakara gitapress valmiki tokunaga adhyatma mbh04 gitawords gita"
 one(){ j=$1; pre=""
   case $j in

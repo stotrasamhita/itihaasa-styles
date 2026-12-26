@@ -58,10 +58,19 @@
 \newcommand{\keeponelineindented}{\ifdefined\onelineindentedshloka\ifdefined\parvaOneline\else
   \global\let\parvaOneline\onelineindentedshloka\gdef\onelineindentedshloka##1##2{\par\Needspace{4\baselineskip}\parvaOneline{##1}{##2}}\fi\fi}
 % ---------- closing line, then lotuses when the section really ends. Both always stay with the last verse.
-\newcommand{\colophon}[1]{\par\nobreak\vskip15pt\noindent\begin{minipage}{\linewidth}\centering
+% \VerseTotalstrue: above each closing line, the verses in the section, in the kanda or parva so far, and in the book so far
+\newif\ifVerseTotals \newif\ifTotalsDone \newcounter{partverses}\newcounter{bookverses}\newcommand{\SectionLoc}{सर्गे}
+\ExplSyntaxOn \tl_new:N \l_itx_loc_tl
+\cs_new_protected:Npn \itxpartloc { \tl_set:Ne \l_itx_loc_tl { \text_expand:n { \Part } }   % name of the part, as "in ..."
+  \regex_replace_once:nnN { काण्डः\Z } { काण्डे } \l_itx_loc_tl \regex_replace_once:nnN { पर्व\Z } { पर्वणि } \l_itx_loc_tl \tl_use:N \l_itx_loc_tl } \ExplSyntaxOff
+\newcommand{\versetotals}{\ifVerseTotals\ifTotalsDone\else\ifnum\value{shlokacount}>0 \global\TotalsDonetrue\addtocounter{partverses}{\value{shlokacount}}\addtocounter{bookverses}{\value{shlokacount}}%
+  \typeout{TOTALS \PartIndex\space\arabic{secno} \arabic{shlokacount} \arabic{partverses} \arabic{bookverses}}%
+  \par\nobreak\vskip10pt{\centering\color{accent}\fs{12.5}{17}\SectionLoc\ श्लोकाः~—~\dn{\value{shlokacount}}\ifdefempty{\Part}{}{\qquad\itxpartloc\ आदितः~—~\dn{\value{partverses}}}%
+  \ifnum\value{partverses}<\value{bookverses}\qquad आदितः~—~\dn{\value{bookverses}}\fi\par}\nobreak\vskip-6pt\fi\fi\fi}
+\newcommand{\colophon}[1]{\versetotals\par\nobreak\vskip15pt\noindent\begin{minipage}{\linewidth}\centering
   \color{accent}\fs{14}{20}\begin{minipage}{.8\linewidth}\centering #1\end{minipage}\end{minipage}\par}
 \newcommand{\parvaend}[1]{\par\nobreak\vskip5pt\centerline{\color{accent}\fs{17}{23}#1}\par}   % "... parva samaptam"
-\newcommand{\closeprev}{\ifSectOpen\par\nobreak\nointerlineskip\vskip12pt\centerline{\usebox{\kThree}}\par\typeout{COUNT \arabic{shlokacount}}\global\SectOpenfalse\fi}
+\newcommand{\closeprev}{\ifSectOpen\versetotals\global\TotalsDonefalse\par\nobreak\nointerlineskip\vskip12pt\centerline{\usebox{\kThree}}\par\typeout{COUNT \arabic{shlokacount}}\global\SectOpenfalse\fi}
 % ---------- section opening
 \def\stripno#1॥#2\relax{#1}
 \renewcommand{\chapter}[1]{\keeponelineindented\sect{\stripno#1॥\relax}}
@@ -116,7 +125,7 @@
 % ---------- parts.  \bookpart{id}{above}{title}{below}: title page, then the grid of its sections (counted on the previous run)
 \newcommand{\itxcount}[2]{\global\csdef{itx@n@#1}{#2}}
 \newcommand{\closepart}{\ifdefstring{\PartIndex}{book}{}{\immediate\write\@auxout{\string\itxcount{\PartIndex}{\arabic{secno}}}}}
-\newcommand{\bookpart}[4]{\closeprev\clearpage\closepart\xdef\PartIndex{#1}\setcounter{secno}{0}\gdef\Part{#3}\opener{#2}{#3}{#4}%
+\newcommand{\bookpart}[4]{\closeprev\clearpage\closepart\xdef\PartIndex{#1}\setcounter{secno}{0}\setcounter{partverses}{0}\gdef\Part{#3}\opener{#2}{#3}{#4}%
   \addtocontents{toc}{\protect\partentry{#3}{\thepage}{idx:\PartIndex}}%
   \ifcsdef{itx@n@#1}{\expandafter\indexgrid\expandafter{\Part}{\csuse{itx@n@#1}}}{}}
 % \kandadhyana{number}{line}{line}: a verse for the title page of that kanda, set by the book's own \twolineshloka* (see ramayana-dhyana.tex)

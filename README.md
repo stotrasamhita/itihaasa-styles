@@ -45,6 +45,7 @@ Each build is checked (`check.py`): the last verse number of every section again
 
 In a master file:
 
+- `\VerseTotalstrue` prints, above each closing line, the number of verses in the section, in the kāṇḍa or parva so far, and in the book so far (`\SectionLoc` is its first word, `सर्गे` or `अध्याये`).
 - `\input{../itihaasa-styles/ramayana-dhyana}` puts a dhyāna-śloka on each kāṇḍa's title page (the three Vālmīki editions); `\kandadhyana{number}{line}{line}` sets one.
 - `\RunOnfalse` starts every section on a new page (Gītā, Ratnākara); otherwise sections follow on.
 - `\ListSectionstrue` gives a contents list by name; otherwise each part gets a grid of numbers.
