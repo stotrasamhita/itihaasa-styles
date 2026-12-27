@@ -28,6 +28,6 @@ one(){ j=$1; pre=""
   { python3 "$H/check.py" "$ROOT/$r" "$d/$n"; echo "   $i passes, $(( $(date +%s)-s )) s"; } > "$d/report.txt" 2>&1
   cat "$d/report.txt"; [ -s "$d/$n.pdf" ] && [ -s "$d/$n.xdv" ] || { echo "$n: NOT BUILT, see $d/$n.log"; return; }; cp "$d/$n.pdf" "$o/"
   # what this build read from the repositories, for the "up to date" test; not kept after a TeX error, so the next run tries again
-  grep -q '^   errors 0 ' "$d/report.txt" && sed -n 's/^INPUT //p' "$d/$n.fls" | sed "s#^\([^/]\)#$ROOT/$r/\1#" | xargs -d '\n' realpath -e 2>/dev/null | grep "^$(realpath "$ROOT")/" | sort -u | xargs -d '\n' md5sum > "$d/inputs.md5"; }
+  grep -q '^   errors 0 ' "$d/report.txt" && sed -n 's/^INPUT //p' "$d/$n.fls" | sed "s#^\([^/]\)#$ROOT/$r/\1#" | xargs -d '\n' realpath -e 2>/dev/null | grep -e "^$(realpath "$ROOT")/" -e "^$(realpath "$H")/" | sort -u | xargs -d '\n' md5sum > "$d/inputs.md5"; }
 export -f one
 printf '%s\n' ${@:-$ALL} | xargs -P "${JOBS:-9}" -I{} bash -c 'one {}'

@@ -25,11 +25,16 @@
   \foreach\a in{22.5,67.5,...,359}{\petal{\a}{.95}{1.25}{fill=gold!45,draw=gold,line width=.5pt}}
   \foreach\a in{0,45,...,359}{\petal{\a}{.82}{1.02}{fill=cream,draw=accent,line width=.6pt}}
   \fill[accent](0,0)circle(.24);\foreach\a in{0,45,...,359}{\fill[cream](\a:.14)circle(.025);}\end{scope}}
-\newsavebox{\kThree}\newsavebox{\kOne}
-\AtBeginDocument{\sbox{\kThree}{\begin{tikzpicture}[baseline=0]
-    \foreach\s in{-1,1}{\draw[gold,line width=.8pt](\s*1.75,0)--(\s*4.3,0);\fill[gold](\s*1.75,0)circle(1.7pt);\fill[gold](\s*4.3,0)circle(1.3pt);
-      \begin{scope}[shift={(\s*1.12,0)}]\lotus{.33}\end{scope}}\lotus{.5}\end{tikzpicture}}%
+\RequirePackage{refcount}
+\newsavebox{\kBig}\newsavebox{\kSmall}\newsavebox{\kOne}
+\AtBeginDocument{\sbox{\kBig}{\begin{tikzpicture}[baseline=0]\lotus{.5}\end{tikzpicture}}\sbox{\kSmall}{\begin{tikzpicture}[baseline=0]\lotus{.33}\end{tikzpicture}}%
   \sbox{\kOne}{\begin{tikzpicture}\lotus{.21}\end{tikzpicture}}}
+% closing flowers: \threeflowers{index}{start}.  The big flower opens the index page, the small ones the start of the chapter.
+% Each link fills a box as tall as the big flower, and the small flowers' boxes reach outwards, so that they are easy to tap.
+% (an explicit annotation: xdvipdfmx drops a \hyperlink that holds only a drawing)
+\newcommand{\flowerlink}[2]{\setbox0\hbox{#2}\edef\@tempa{#1}\special{pdf:ann width \the\wd0 \space height \the\ht\kBig \space depth \the\dp\kBig \space
+  << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /GoTo /D (\@tempa) >> >>}\box0 }
+\newcommand{\threeflowers}[2]{\hbox{\flowerlink{#2}{\hbox to13mm{\hss\usebox{\kSmall}\hskip.4mm}}\flowerlink{#1}{\hbox to13.4mm{\hss\usebox{\kBig}\hss}}\flowerlink{#2}{\hbox to13mm{\hskip.4mm\usebox{\kSmall}\hss}}}}
 \DeclareRobustCommand{\mdot}{\quad\textcolor{gold}{\raisebox{.25ex}{\scalebox{1.6}{·}}}\quad}
 \newcommand{\lowerby}[2]{\raisebox{-#1}[\height][\depth]{#2}}   % centres text on the ornaments beside it; line height unchanged
 % ---------- full-page opener: {above}{title}{below}
@@ -52,14 +57,14 @@
 \newcommand{\fittitle}[1]{\setbox0\hbox{\fs{54}{74}#1}\ifdim\wd0<150mm \box0 \else\setbox0\hbox{\fs{42}{58}#1}\ifdim\wd0<155mm \box0
   \else\begin{minipage}{150mm}\centering\fs{42}{60}#1\end{minipage}\fi\fi}
 \renewcommand{\part}[1]{\begingroup\renewcommand{\openermark}[1]{\phantomsection\addcontentsline{toc}{part}{##1}}\refstepcounter{part}\opener{\Book}{#1}{\partname~\dn{\value{part}}}\endgroup\markboth{}{}}
-\newif\ifTitleDone
+\newif\ifTitleDone \newcounter{pujano}\newcounter{tocno}
 % ---------- contents
 \hypersetup{hidelinks}
 \newcommand{\tocdots}[1]{\enspace{\color{gold}\leaders\hbox to .5em{\hss.\hss}\hfill}\enspace\textcolor{accent}{\dn{#1}}}
 \newcommand{\ornatecontents}{\thispagestyle{opening}\markboth{अनुक्रमणिका}{}%
   {\centering\color{accent}\fs{29}{40}अनुक्रमणिका\par\vspace{4pt}\usebox{\kG}\par}\vspace{4mm}\begingroup\raggedright\parindent0pt\parskip0pt\@starttoc{toc}\par\endgroup}
 \renewcommand{\l@part}[2]{\par\Needspace{8\baselineskip}\addvspace{22pt}{\centering\color{accent}\fs{21}{28}\raisebox{-.3ex}{\usebox{\kOne}}\enspace #1\enspace\raisebox{-.3ex}{\usebox{\kOne}}\par}\nopagebreak\vspace{4pt}}
-\renewcommand{\l@chapter}[2]{\par\Needspace{3\baselineskip}\addvspace{10pt}\hbox to\linewidth{\fs{17.5}{24}#1\tocdots{#2}}\nopagebreak\vspace{3pt}}
+\renewcommand{\l@chapter}[2]{\par\Needspace{3\baselineskip}\addvspace{10pt}\stepcounter{tocno}\protected@write\@auxout{}{\string\itxtocpage{\arabic{tocno}}{\thepage}}\hbox to\linewidth{\fs{17.5}{24}#1\tocdots{#2}}\nopagebreak\vspace{3pt}}
 \renewcommand{\l@section}[2]{\par\hbox to\linewidth{\hskip8mm\fs{13.5}{19}#1\tocdots{#2}}\vspace{2pt}}
 % ---------- two gaps in the plain books
 \ifdefined\@tempboxe\else\newbox\@tempboxe\newbox\@tempboxf\fi   % used by \sixlineindentedshloka; missing from the older copy of shloka.sty in the pujas-*-pdf folders
@@ -74,14 +79,24 @@
 % a separate puja (individual=true) of 8 pages or more gets a title page from its first \chapt; the length comes from the previous run
 \providecommand{\PujaPages}{0}
 \AtEndDocument{\immediate\write\@auxout{\string\gdef\string\PujaPages{\the\numexpr\value{page}\ifTitleDone-1\fi\relax}}}
-\renewcommand{\chapt}[1]{\ifbool{individual}{\ifTitleDone\else\ifnum\PujaPages>7 \global\TitleDonetrue\opener{॥ श्रीः ॥}{#1}{\Book}\fi\fi}{}\newpage\thispagestyle{opening}\resetShloka\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}%
+\renewcommand{\chapt}[1]{\ifbool{individual}{\ifTitleDone\else\ifnum\PujaPages>7 \global\TitleDonetrue\opener{॥ श्रीः ॥}{#1}{\Book}\fi\fi}{}\newpage\thispagestyle{opening}\resetShloka\stepcounter{pujano}\phantomsection\hypertarget{puja:\arabic{pujano}}{}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}%
   \noindent\begin{minipage}{\linewidth}\centering\parskip4pt\usebox{\kG}\par\vspace{9pt}\color{accent}{\fs{15}{20}\Book\par}\vspace{9pt}%
   {\fs{31}{42}#1\par}\vspace{8pt}\usebox{\kH}\par\end{minipage}\par\nopagebreak[4]\vspace{9pt}\resetSankalpa}
-\renewcommand{\sect}[1]{\par\needspace{6em}\resetShloka\vspace{12pt}\phantomsection\addcontentsline{toc}{section}{#1}\markright{#1}%
+\newif\ifNoChapt   % a source without \chapt: its flowers lead to its first \sect
+\renewcommand{\sect}[1]{\par\needspace{6em}\resetShloka\vspace{12pt}\phantomsection\ifnum\value{pujano}=0 \ifNoChapt\else\global\NoChapttrue\hypertarget{puja:0}{}\fi\fi\addcontentsline{toc}{section}{#1}\markright{#1}%
   {\centering\color{accent}\raisebox{.35ex}{\usebox{\kL}}\enspace\lowerby{3bp}{\fs{20}{28}#1}\enspace\raisebox{.35ex}{\usebox{\kR}}\par}\nopagebreak[4]\vspace{4pt}}
 \let\bookDnsub\dnsub \renewcommand{\dnsub}[1]{\begingroup\color{accent}\bookDnsub{#1}\endgroup\nopagebreak[4]}
 \let\bookUvacha\uvacha \renewcommand{\uvacha}[1]{\begingroup\color{accent}\bookUvacha{#1}\endgroup\nopagebreak[4]}
-\renewcommand{\closesection}{\par\nobreak\vskip10pt\centerline{\usebox{\kThree}}\par}
+\newcommand{\itxtocpage}[2]{\csgdef{itx@tp@#1}{#2}}   % the contents page that lists a chapter, noted on the previous run
+\newcommand{\startflower}{puja:\arabic{pujano}}
+\newcommand{\indexflower}{\ifcsdef{itx@tp@\arabic{pujano}}{page.\csuse{itx@tp@\arabic{pujano}}}{puja:\arabic{pujano}}}   % a separate puja has no contents page
+\renewcommand{\closesection}{\par\nobreak\vskip10pt\centerline{\threeflowers{\indexflower}{\startflower}}\par}
+% \hyperref[label]{\closesection} in a source: the small flowers go to that label, the big one to the contents; \hyperref[label]{\closesub}: the flower goes to that label
+\def\onlyflowers{\closesection}\def\onlyflower{\closesub}\def\linktext{}\let\bookhyperref\hyperref
+\protected\def\hyperref{\@ifnextchar[\hyperrefflower\bookhyperref}
+\def\hyperrefflower[#1]#2{\def\linktext{#2}\ifx\linktext\onlyflowers\begingroup\edef\startflower{\getrefbykeydefault{#1}{anchor}{\startflower}}\closesection\endgroup
+  \else\ifx\linktext\onlyflower\par\nobreak\vskip6pt\centerline{\edef\startflower{\getrefbykeydefault{#1}{anchor}{\startflower}}\flowerlink{\startflower}{\hbox to13mm{\hss\usebox{\kOne}\hss}}}\par
+  \else\bookhyperref[#1]{#2}\fi\fi}
 \renewcommand{\closesub}{\par\nobreak\vskip6pt\centerline{\usebox{\kOne}}\par}
 % ---------- running head and foot
 \setlength{\headheight}{18pt}   % preamble.tex sets 28pt, which would push the page down

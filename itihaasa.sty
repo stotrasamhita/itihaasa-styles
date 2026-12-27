@@ -35,11 +35,15 @@
   \foreach\a in{22.5,67.5,...,359}{\petal{\a}{.95}{1.25}{fill=gold!45,draw=gold,line width=.5pt}}
   \foreach\a in{0,45,...,359}{\petal{\a}{.82}{1.02}{fill=cream,draw=accent,line width=.6pt}}
   \fill[accent](0,0)circle(.24);\foreach\a in{0,45,...,359}{\fill[cream](\a:.14)circle(.025);}\end{scope}}
-\newsavebox{\kThree}\newsavebox{\kOne}
-\AtBeginDocument{\sbox{\kThree}{\begin{tikzpicture}[baseline=0]
-    \foreach\s in{-1,1}{\draw[gold,line width=.8pt](\s*1.75,0)--(\s*4.3,0);\fill[gold](\s*1.75,0)circle(1.7pt);\fill[gold](\s*4.3,0)circle(1.3pt);
-      \begin{scope}[shift={(\s*1.12,0)}]\lotus{.33}\end{scope}}\lotus{.5}\end{tikzpicture}}%
+\newsavebox{\kBig}\newsavebox{\kSmall}\newsavebox{\kOne}
+\AtBeginDocument{\sbox{\kBig}{\begin{tikzpicture}[baseline=0]\lotus{.5}\end{tikzpicture}}\sbox{\kSmall}{\begin{tikzpicture}[baseline=0]\lotus{.33}\end{tikzpicture}}%
   \sbox{\kOne}{\begin{tikzpicture}\lotus{.21}\end{tikzpicture}}}
+% closing flowers: \threeflowers{index}{start}.  The big flower opens the index page, the small ones the start of the chapter.
+% Each link fills a box as tall as the big flower, and the small flowers' boxes reach outwards, so that they are easy to tap.
+% (an explicit annotation: xdvipdfmx drops a \hyperlink that holds only a drawing)
+\newcommand{\flowerlink}[2]{\setbox0\hbox{#2}\edef\@tempa{#1}\special{pdf:ann width \the\wd0 \space height \the\ht\kBig \space depth \the\dp\kBig \space
+  << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /GoTo /D (\@tempa) >> >>}\box0 }
+\newcommand{\threeflowers}[2]{\hbox{\flowerlink{#2}{\hbox to13mm{\hss\usebox{\kSmall}\hskip.4mm}}\flowerlink{#1}{\hbox to13.4mm{\hss\usebox{\kBig}\hss}}\flowerlink{#2}{\hbox to13mm{\hskip.4mm\usebox{\kSmall}\hss}}}}
 \DeclareRobustCommand{\mdot}{\quad\textcolor{gold}{\raisebox{.25ex}{\scalebox{1.6}{·}}}\quad}
 \newcommand{\lowerby}[2]{\raisebox{-#1}[\height][\depth]{#2}}   % centres text on the ornaments beside it; line height unchanged
 % ---------- switches and state
@@ -70,7 +74,9 @@
 \newcommand{\colophon}[1]{\versetotals\par\nobreak\vskip15pt\noindent\begin{minipage}{\linewidth}\centering
   \color{accent}\fs{14}{20}\begin{minipage}{.8\linewidth}\centering #1\end{minipage}\end{minipage}\par}
 \newcommand{\parvaend}[1]{\par\nobreak\vskip5pt\centerline{\color{accent}\fs{17}{23}#1}\par}   % "... parva samaptam"
-\newcommand{\closeprev}{\ifSectOpen\versetotals\global\TotalsDonefalse\par\nobreak\nointerlineskip\vskip12pt\centerline{\usebox{\kThree}}\par\typeout{COUNT \arabic{shlokacount}}\global\SectOpenfalse\fi}
+\newcommand{\itxtocpage}[2]{\csgdef{itx@tp@#1}{#2}}   % the contents page that lists a chapter, noted on the previous run
+\newcommand{\indextarget}{\ifcsdef{itx@tp@s:\PartIndex:\arabic{secno}}{page.\csuse{itx@tp@s:\PartIndex:\arabic{secno}}}{\ifcsdef{itx@n@\PartIndex}{idx:\PartIndex}{idx:book}}}
+\newcommand{\closeprev}{\ifSectOpen\versetotals\global\TotalsDonefalse\par\nobreak\nointerlineskip\vskip12pt\centerline{\threeflowers{\indextarget}{s:\PartIndex:\arabic{secno}}}\par\typeout{COUNT \arabic{shlokacount}}\global\SectOpenfalse\fi}
 % ---------- section opening
 \def\stripno#1॥#2\relax{#1}
 \renewcommand{\chapter}[1]{\keeponelineindented\sect{\stripno#1॥\relax}}
@@ -135,7 +141,7 @@
 \AtEndDocument{\closeprev\clearpage\closepart}
 % grid of numbers
 \newcounter{gridn}
-\newcommand{\gridcell}[1]{\hyperlink{s:\PartIndex:#1}{\begin{tikzpicture}[baseline=0]\node[fill=accent,text=cream,minimum width=\cellw,minimum height=12.6mm,inner sep=0pt,rounded corners=2pt,font=\fs{17}{20}]{\dn{#1}};\end{tikzpicture}}}
+\newcommand{\gridcell}[1]{\protected@write\@auxout{}{\string\itxtocpage{s:\PartIndex:#1}{\thepage}}\hyperlink{s:\PartIndex:#1}{\begin{tikzpicture}[baseline=0]\node[fill=accent,text=cream,minimum width=\cellw,minimum height=12.6mm,inner sep=0pt,rounded corners=2pt,font=\fs{17}{20}]{\dn{#1}};\end{tikzpicture}}}
 \newcommand{\indexgrid}[2]{\clearpage\gdef\FootTarget{idx:book}\thispagestyle{opening}\markright{#1}\phantomsection\hypertarget{idx:\PartIndex}{}\pdfbookmark[1]{अनुक्रमणिका}{i:\PartIndex}%
  {\centering\color{accent}\fs{29}{40}#1\par\vspace{4pt}\usebox{\kG}\par}\vspace{7mm}%
  \begingroup\ifnum#2>104 \def\cols{10}\def\cellw{15.6mm}\else\def\cols{8}\def\cellw{16.6mm}\fi\setcounter{gridn}{0}%
@@ -146,7 +152,7 @@
 % ---------- contents
 \newcommand{\partline}[1]{\par\addvspace{20pt}{\centering\color{accent}\fs{20}{27}\raisebox{-.3ex}{\usebox{\kOne}}\enspace #1\enspace\raisebox{-.3ex}{\usebox{\kOne}}\par}\nopagebreak\vspace{6pt}}
 \newcommand{\dotsto}[1]{\enspace{\color{gold}\leaders\hbox to .5em{\hss.\hss}\hfill}\enspace\textcolor{accent}{\dn{#1}}}
-\newcommand{\storyline}[4]{\par\addvspace{9pt}\noindent\hyperlink{#4}{\parbox{\linewidth}{\fs{17}{23}#1\dotsto{#3}\ifblank{#2}{}{\\[-1pt]{\fs{12.5}{16}\color{accent}#2}}}}\par}
+\newcommand{\storyline}[4]{\par\addvspace{9pt}\noindent\protected@write\@auxout{}{\string\itxtocpage{#4}{\thepage}}\hyperlink{#4}{\parbox{\linewidth}{\fs{17}{23}#1\dotsto{#3}\ifblank{#2}{}{\\[-1pt]{\fs{12.5}{16}\color{accent}#2}}}}\par}
 \newcommand{\partentry}[3]{\par\addvspace{20pt}\hyperlink{#3}{\hbox to\linewidth{\hskip8mm\fs{22}{30}#1\dotsto{#2}\hskip8mm}}\par}
 \newcommand{\storycontents}{\clearpage\thispagestyle{opening}\markright{अनुक्रमणिका}\phantomsection\hypertarget{idx:book}{}\pdfbookmark[0]{अनुक्रमणिका}{toc}%
   {\centering\color{accent}\fs{29}{40}अनुक्रमणिका\par\vspace{4pt}\usebox{\kG}\par}\vspace{4mm}\@starttoc{toc}\clearpage}
