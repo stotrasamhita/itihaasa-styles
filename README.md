@@ -35,6 +35,8 @@ bash build.sh gita mbh04      # only these
 bash build.sh                 # every proofread book
 ```
 
+While it runs, it prints what each job is doing: the pass, the pages set so far (every 15 seconds; `EVERY=5` for more often), making the PDF, checking.
+
 A book whose files have not changed since its last build is skipped; `FORCE=1 bash build.sh gita` builds it anyway.
 
 Of the Mahābhārata, only Virāṭaparva (`mbh04`) has been proofread, so only that PDF is published; the other parvas are built only when named.
