@@ -14,7 +14,7 @@ The ornate Kindle Scribe design shared by the itihāsa books. Keep this folder b
 | Book | Master file | Build job |
 |---|---|---|
 | Adhyātma Rāmāyaṇa | `AdhyatmaRamayanam/AdhyatmaRamayanam-itihaasa.tex` | `adhyatma` |
-| Vālmīki Rāmāyaṇa | `ValmikiRamayanam/ValmikiRamayanam-itihaasa.tex` | `valmiki` |
+| Vālmīki, Wikisource text (retired; built only by name) | `ValmikiRamayanam-WikiSource/ValmikiRamayanam-itihaasa.tex` | `valmiki` |
 | Vālmīki, Gita Press | `ValmikiRamayanam-GitaPress/ValmikiRamayanam-GitaPress-itihaasa.tex` | `gitapress` |
 | Vālmīki, Baroda edition (Tokunaga) | `ValmikiRamayanam-MuneoTokunaga/ValmikiRamayanam-MuneoTokunaga-itihaasa.tex` | `tokunaga` |
 | Bhagavadgītā | `gita/gita-itihaasa.tex` | `gita` |

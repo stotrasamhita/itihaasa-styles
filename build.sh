@@ -1,14 +1,14 @@
 #!/bin/bash
 # usage: bash build.sh [job ...]      builds every proofread itihasa book, and Puja-vidhanam (vaidika), in this design, or only the jobs named; checks each; e.g. build.sh gita mbh04
 # A book whose files have not changed since its last build is skipped; FORCE=1 builds it anyway.
-# jobs: adhyatma valmiki gitapress tokunaga gita gitawords ratnakara mbh04 puja, and by name only (not proofread yet) the other parvas mbh01 ... mbh18.
+# jobs: adhyatma gitapress tokunaga gita gitawords ratnakara mbh04 puja, and by name only valmiki (retired) and the other parvas mbh01 ... mbh18 (not proofread yet).
 # Work files go to ~/.cache/itihaasa, so the repositories stay clean.
 # ROOT=... builds from another copy of the repositories; PDFs land beside each master file (Mahabharata: in itihaasa-parvas/).
 H="$(cd "$(dirname "$0")" && pwd)"; export H ROOT="${ROOT:-$(dirname "$H")}" W="${W:-$HOME/.cache/itihaasa${ROOT:+-root}}" max_print_line=10000; mkdir -p "$W"
-ALL="puja ratnakara gitapress valmiki tokunaga adhyatma mbh04 gitawords gita"
+ALL="puja ratnakara gitapress tokunaga adhyatma mbh04 gitawords gita"
 one(){ j=$1; pre=""
   case $j in
-    adhyatma) r=AdhyatmaRamayanam; m=AdhyatmaRamayanam-itihaasa;;   valmiki) r=ValmikiRamayanam; m=$r-itihaasa;;
+    adhyatma) r=AdhyatmaRamayanam; m=AdhyatmaRamayanam-itihaasa;;   valmiki) r=ValmikiRamayanam-WikiSource; m=ValmikiRamayanam-itihaasa;;
     gitapress) r=ValmikiRamayanam-GitaPress; m=$r-itihaasa;;        tokunaga) r=ValmikiRamayanam-MuneoTokunaga; m=$r-itihaasa;;
     gita) r=gita; m=gita-itihaasa;;                                 gitawords) r=gita/words; m=gita-words-itihaasa;;
     ratnakara) r=RamayanaRatnakara; m=RamayanaRatnakara-itihaasa;;
