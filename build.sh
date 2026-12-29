@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: bash build.sh [job ...]      builds every proofread itihasa book, and Puja-vidhanam (vaidika), in this design, or only the jobs named; checks each; e.g. build.sh gita mbh04
 # A book whose files have not changed since its last build is skipped; FORCE=1 builds it anyway.
-# jobs: adhyatma gitapress tokunaga gita gitawords ratnakara mbh04 puja, and by name only valmiki (retired) and the other parvas mbh01 ... mbh18 (not proofread yet).
+# jobs: adhyatma gitapress tokunaga gita gitawords ratnakara mbh04 puja, and by name only mahodadhi, valmiki (retired) and the other parvas mbh01 ... mbh18 (not proofread yet).
 # While it runs it prints what each job is doing: start, pages set so far (every 15 s; EVERY=n changes it), end of each pass, making the PDF, checking.
 # Work files go to ~/.cache/itihaasa, so the repositories stay clean.
 # ROOT=... builds from another copy of the repositories; PDFs land beside each master file (Mahabharata: in itihaasa-parvas/).
@@ -19,6 +19,7 @@ one(){ j=$1; pre=""
     gita) r=gita; m=gita-itihaasa;;                                 gitawords) r=gita/words; m=gita-words-itihaasa;;
     ratnakara) r=RamayanaRatnakara; m=RamayanaRatnakara-itihaasa;;
     puja) r=puja-vidhanam; m=pujavidhanam-vaidika-ornate;;
+    mahodadhi) r=stotra-sangrahah; m=stotramahodadhi-itihaasa;;
     mbh??) r=Mahabharatam; m=Mahabharatam-itihaasa; pre="\\def\\Parva{$((10#${j#mbh}))}";;   *) echo "unknown job $j"; return;;
   esac
   n=$m; [ -n "$pre" ] && n=Mahabharatam-${j#mbh}-itihaasa
