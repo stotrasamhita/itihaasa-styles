@@ -16,6 +16,9 @@
 \definecolor{accent}{HTML}{7A1C1C}\definecolor{gold}{HTML}{A67C2A}\definecolor{cream}{HTML}{FFF9EC}
 \parindent0pt \parskip4pt \raggedbottom \frenchspacing \hbadness10000 \vbadness10000
 \newcommand{\fs}[2]{\headfont\fontsize{#1}{#2}\selectfont}   % headings only
+% main titles: Adishila Heavy (free to use and embed, https://adishila.com/font-license/); without it, Sanskrit 2003 thickened
+\IfFontExistsTF{Adishila Heavy}{\newfontfamily\titlefont[Script=Devanagari,Mapping=tex-text,Scale=1.15]{Adishila Heavy}}{\newfontfamily\titlefont[Script=Devanagari,Mapping=tex-text,FakeBold=2.5]{Sanskrit 2003}}
+\newcommand{\fb}[2]{\titlefont\fontsize{#1}{#2}\selectfont}
 \ifcsdef{l@sanskrit}{\AtBeginDocument{\language\csname l@sanskrit\endcsname\lefthyphenmin2\righthyphenmin2}}{}   % long compounds in prose may break
 \newcommand{\bodysize}{\normalfont\Large\centering}   % as in VirataParva.tex
 % ---------- Devanagari digits
@@ -98,7 +101,7 @@
     {\addtocontents{toc}{\protect\storyline{\Sub}{#1}{\thepage}{s:\PartIndex:\arabic{secno}}}}%
   \else\ifdefstring{\PartIndex}{book}{\addtocontents{toc}{\protect\partentry{#1}{\thepage}{s:book:\arabic{secno}}}}{}\fi\nopagebreak[4]%   target and running title travel with the heading
   \ifRunOn\else\vspace*{-4mm}\fi\noindent\begin{minipage}{\linewidth}\centering\parskip4pt\usebox{\kG}\par\vspace{9pt}\color{accent}{\fs{15}{20}\Book\ifdefempty{\Part}{}{\mdot\Part}\par}\vspace{9pt}%
-   \ifdefempty{\Sub}{{\fs{31}{42}#1\par}}{{\fs{18.5}{26}#1\par}\vspace{6pt}{\fs{34}{46}\Sub\par}}\vspace{8pt}\usebox{\kH}\par\end{minipage}\par\nopagebreak[4]\vspace{9pt}\nopagebreak[4]%   heading never parts from its first verse
+   \ifdefempty{\Sub}{{\fb{31}{42}#1\par}}{{\fb{18.5}{26}#1\par}\vspace{6pt}{\fb{34}{46}\Sub\par}}\vspace{8pt}\usebox{\kH}\par\end{minipage}\par\nopagebreak[4]\vspace{9pt}\nopagebreak[4]%   heading never parts from its first verse
   \gdef\Sub{}\global\SectOpentrue\bodysize\ifMetaWaits\printmeta\global\MetaWaitsfalse\fi}
 \newcommand{\mastersect}[1]{\typeout{MSECT}\sect{#1}}   % a section opened by the master file, not by a source file
 \let\itxsect\sect
@@ -131,7 +134,7 @@
     \node[anchor=south west,inner sep=10mm]at(current page.south west){\usebox{\kC}};
     \node[anchor=south east,inner sep=10mm]at(current page.south east){\usebox{\kD}};
     \ifstrempty{#3}{\def\Y{-10mm}}{\def\Y{0mm}}
-    \node[text=accent,align=center,font=\fs{54}{74},inner sep=0pt](T)at($(current page.center)+(0,\Y)$){#2};
+    \node[text=accent,align=center,font=\fb{54}{74},inner sep=0pt](T)at($(current page.center)+(0,\Y)$){#2};
     \node[anchor=south](U)at($(T.north)+(0,11mm)$){\usebox{\kE}};
     \node[anchor=south,text=accent,font=\fs{23}{32}](V)at($(U.north)+(0,3mm)$){#1};
     \begin{scope}[shift={($(V.north)+(0,18mm)$)}]\lotus{1.0}\end{scope}
@@ -152,19 +155,19 @@
 \newcounter{gridn}
 \newcommand{\gridcell}[1]{\protected@write\@auxout{}{\string\itxtocpage{s:\PartIndex:#1}{\thepage}}\hyperlink{s:\PartIndex:#1}{\begin{tikzpicture}[baseline=0]\node[fill=accent,text=cream,minimum width=\cellw,minimum height=12.6mm,inner sep=0pt,rounded corners=2pt,font=\fs{17}{20}]{\dn{#1}};\end{tikzpicture}}}
 \newcommand{\indexgrid}[2]{\clearpage\gdef\FootTarget{idx:book}\thispagestyle{opening}\markright{#1}\phantomsection\hypertarget{idx:\PartIndex}{}\pdfbookmark[1]{अनुक्रमणिका}{i:\PartIndex}%
- {\centering\color{accent}\fs{29}{40}#1\par\vspace{4pt}\usebox{\kG}\par}\vspace{7mm}%
+ {\centering\color{accent}\fb{29}{40}#1\par\vspace{4pt}\usebox{\kG}\par}\vspace{7mm}%
  \begingroup\ifnum#2>104 \def\cols{10}\def\cellw{15.6mm}\else\def\cols{8}\def\cellw{16.6mm}\fi\setcounter{gridn}{0}%
  \setbox0\hbox{}\loop\ifnum\value{gridn}<#2 \stepcounter{gridn}\setbox0\hbox{\unhbox0\ifdim\wd0>0pt\hskip2.2mm\fi\gridcell{\arabic{gridn}}}%
    \ifnum\numexpr\value{gridn}/\cols*\cols=\value{gridn}\relax\gridrow\else\ifnum\value{gridn}=#2 \setbox0\hbox to\dimexpr\cellw*\cols+2.2mm*\cols-2.2mm\relax{\unhbox0\hss}\gridrow\fi\fi\repeat\endgroup
  \ifnum#2>24 \clearpage\gdef\FootTarget{idx:\PartIndex}\fi}   % a short index shares its page with the first section
 \newcommand{\gridrow}{\par\hbox to\linewidth{\hss\box0\hss}\nointerlineskip\vskip2.7mm\setbox0\hbox{}}
 % ---------- contents
-\newcommand{\partline}[1]{\par\addvspace{20pt}{\centering\color{accent}\fs{20}{27}\raisebox{-.3ex}{\usebox{\kOne}}\enspace #1\enspace\raisebox{-.3ex}{\usebox{\kOne}}\par}\nopagebreak\vspace{6pt}}
+\newcommand{\partline}[1]{\par\addvspace{20pt}{\centering\color{accent}\fb{20}{27}\raisebox{-.3ex}{\usebox{\kOne}}\enspace #1\enspace\raisebox{-.3ex}{\usebox{\kOne}}\par}\nopagebreak\vspace{6pt}}
 \newcommand{\dotsto}[1]{\enspace{\color{gold}\leaders\hbox to .5em{\hss.\hss}\hfill}\enspace\textcolor{accent}{\dn{#1}}}
 \newcommand{\storyline}[4]{\par\addvspace{9pt}\noindent\protected@write\@auxout{}{\string\itxtocpage{#4}{\thepage}}\hyperlink{#4}{\parbox{\linewidth}{\fs{17}{23}#1\dotsto{#3}\ifblank{#2}{}{\\[-1pt]{\fs{12.5}{16}\color{accent}#2}}}}\par}
 \newcommand{\partentry}[3]{\par\addvspace{20pt}\hyperlink{#3}{\hbox to\linewidth{\hskip8mm\fs{22}{30}#1\dotsto{#2}\hskip8mm}}\par}
 \newcommand{\storycontents}{\clearpage\thispagestyle{opening}\markright{अनुक्रमणिका}\phantomsection\hypertarget{idx:book}{}\pdfbookmark[0]{अनुक्रमणिका}{toc}%
-  {\centering\color{accent}\fs{29}{40}अनुक्रमणिका\par\vspace{4pt}\usebox{\kG}\par}\vspace{4mm}\@starttoc{toc}\clearpage}
+  {\centering\color{accent}\fb{29}{40}अनुक्रमणिका\par\vspace{4pt}\usebox{\kG}\par}\vspace{4mm}\@starttoc{toc}\clearpage}
 % ---------- reading the sources.  \inputbook{file} writes a passing copy in which closing lines are tagged, and reads that.
 \newcommand{\inputbook}[1]{\typeout{FILE\ifx\chapt\sect[s]\else\ifx\chapt\itxsect[s]\fi\fi\space#1}\itxtag{#1}\@@input\jobname-tagged.tmp\relax}
 \ExplSyntaxOn

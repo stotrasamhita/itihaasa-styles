@@ -11,6 +11,10 @@ The ornate Kindle Scribe design shared by the itihāsa books. Keep this folder b
 
 `puja-dress.sty` gives the same look to `puja-vidhanam`. It changes only the title pages, headings, contents, heads and feet; load it after that book's `preamble.tex`.
 
+`compact-headings.sty` gives routine books a one-line maroon heading with a gold leaf on each side, and changes nothing else; load it after the book's preamble. The `shloka*.tex` masters of `stotra-sangrahah` use it when this folder is beside theirs.
+
+Titles and headings are set in Adishila Heavy ([free to use and to embed in PDFs](https://adishila.com/font-license/); not included here). Without that font they fall back to Sanskrit 2003, thickened.
+
 | Book | Master file | Build job |
 |---|---|---|
 | Adhyātma Rāmāyaṇa | `AdhyatmaRamayanam/AdhyatmaRamayanam-itihaasa.tex` | `adhyatma` |
@@ -25,7 +29,7 @@ The ornate Kindle Scribe design shared by the itihāsa books. Keep this folder b
 
 ## Building
 
-Needs XeLaTeX (TeX Live 2023 was used) with `pgfornament`, the fonts Sanskrit 2003 and EB Garamond (in `/usr/share/fonts/truetype/ebgaramond/`), `pdftotext`, and Python 3 with `pypdf`. Clone this repository and the book's repository side by side, then run from here:
+Needs XeLaTeX (TeX Live 2023 was used) with `pgfornament`, the fonts Sanskrit 2003, [Adishila](https://adishila.com/) (Heavy, for the headings) and EB Garamond (in `/usr/share/fonts/truetype/ebgaramond/`), `pdftotext`, and Python 3 with `pypdf`. Clone this repository and the book's repository side by side, then run from here:
 
 ```
 git clone https://github.com/stotrasamhita/itihaasa-styles.git

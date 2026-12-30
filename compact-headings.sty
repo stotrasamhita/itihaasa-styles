@@ -1,0 +1,14 @@
+%% compact-headings.sty -- one-line ornate headings for the routine books: maroon, bold, a small gold leaf on each side.
+%% Load it in the master file after the preamble:   \usepackage{../itihaasa-styles/compact-headings}
+%% Only the look of \sect and \chapt changes; contents entries, bookmarks and running heads get the plain title as before.
+%% Verses, text font and shloka.sty stay as they are.
+\ProvidesPackage{compact-headings}
+\RequirePackage{xcolor,pgfornament,fontspec}
+\providecolor{accent}{HTML}{7A1C1C}\providecolor{gold}{HTML}{A67C2A}
+% Adishila Heavy (free to use and embed, https://adishila.com/font-license/); without it, Sanskrit 2003 thickened
+\IfFontExistsTF{Adishila Heavy}{\newfontfamily\titlefont[Script=Devanagari,Mapping=tex-text,Scale=1.15]{Adishila Heavy}}{\newfontfamily\titlefont[Script=Devanagari,Mapping=tex-text,FakeBold=2.5]{Sanskrit 2003}}
+\newsavebox{\leafL}\newsavebox{\leafR}
+\AtBeginDocument{\sbox{\leafL}{\pgfornament[width=6.5mm,color=gold]{15}}\sbox{\leafR}{\pgfornament[width=6.5mm,color=gold,symmetry=v]{15}}}
+\newcommand{\compacthead}[1]{\centering\color{accent}\raisebox{.3ex}{\usebox{\leafL}}\enspace{\titlefont #1}\enspace\raisebox{.3ex}{\usebox{\leafR}}}
+\renewcommand{\sect}[1]{\section[#1]{\compacthead{#1}}}
+\renewcommand{\chapt}[1]{\chapter[#1]{\compacthead{#1}}}
