@@ -36,6 +36,15 @@
   \foreach\a in{0,45,...,359}{\petal{\a}{.82}{1.02}{fill=cream,draw=accent,line width=.6pt}}
   \fill[accent](0,0)circle(.24);\foreach\a in{0,45,...,359}{\fill[cream](\a:.14)circle(.025);}\end{scope}}
 \newsavebox{\kBig}\newsavebox{\kSmall}\newsavebox{\kOne}
+% \footnotetext[number]{...}: hyperref prints such a note without a link target, so its mark led nowhere. Each mark's target is kept under its number.
+\AtBeginDocument{\ifdefined\H@@footnotetext
+    \let\itx@footnotemark\@footnotemark \let\itx@xfootnotenext\@xfootnotenext
+    \def\@footnotemark{\itx@footnotemark\expandafter\xdef\csname itx@fn@\the\c@footnote\endcsname{\Hy@footnote@currentHref}}%
+    \long\def\@xfootnotenext[#1]#2{\begingroup \@tempcnta=#1\relax
+      \ifcsname itx@fn@\the\@tempcnta\endcsname
+        \edef\Hy@footnote@currentHref{\csname itx@fn@\the\@tempcnta\endcsname}\begingroup\csname c@\@mpfn\endcsname\@tempcnta\unrestored@protected@xdef\@thefnmark{\thempfn}\endgroup \@footnotetext{#2}%
+      \else \itx@xfootnotenext[#1]{#2}\fi \endgroup}%
+  \fi}
 \AtBeginDocument{\sbox{\kBig}{\begin{tikzpicture}[baseline=0]\lotus{.5}\end{tikzpicture}}\sbox{\kSmall}{\begin{tikzpicture}[baseline=0]\lotus{.33}\end{tikzpicture}}%
   \sbox{\kOne}{\begin{tikzpicture}\lotus{.21}\end{tikzpicture}}}
 % closing flowers: \threeflowers{index}{start}.  The big flower opens the index page, the small ones the start of the chapter.
