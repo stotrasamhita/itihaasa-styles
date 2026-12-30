@@ -88,8 +88,12 @@
 \newif\ifNoChapt   % a source without \chapt: its flowers lead to its first \sect
 \renewcommand{\sect}[1]{\par\needspace{6em}\resetShloka\vspace{12pt}\phantomsection\ifnum\value{pujano}=0 \ifNoChapt\else\global\NoChapttrue\hypertarget{puja:0}{}\fi\fi\addcontentsline{toc}{section}{#1}\markright{#1}%
   {\centering\color{accent}\raisebox{.35ex}{\usebox{\kL}}\enspace\lowerby{3bp}{\fb{20}{28}#1}\enspace\raisebox{.35ex}{\usebox{\kR}}\par}\nopagebreak[4]\vspace{4pt}}
-\let\bookDnsub\dnsub \renewcommand{\dnsub}[1]{\begingroup\color{accent}\bookDnsub{#1}\endgroup\nopagebreak[4]}
-\let\bookUvacha\uvacha \renewcommand{\uvacha}[1]{\begingroup\color{accent}\bookUvacha{#1}\endgroup\nopagebreak[4]}
+% small headings: Adishila Bold, a step lighter than the titles; without it, Sanskrit 2003 thickened.  One too long for the line goes on two.
+\IfFontExistsTF{Adishila Bold}{\newfontfamily\subfont[Script=Devanagari,Mapping=tex-text,Scale=1.22]{Adishila Bold}}{\newfontfamily\subfont[Script=Devanagari,Mapping=tex-text,FakeBold=2]{Sanskrit 2003}}
+\renewcommand{\dnsub}[1]{\medskip\sbox0{\let\\\space\Large\subfont\color{accent} ॥\kern.03em#1\kern-.17em॥}%
+  \ht0=.94\ht0 \dp0=.78\dp0   % as tall as in shloka.sty, so pages break where they did
+  \centerline{\ifdim\wd0>\linewidth\parbox{\linewidth}{\centering\Large\subfont\color{accent} ॥\kern.03em#1\kern-.17em॥}\else\box0\fi}\nopagebreak[4]\smallskip}
+\let\bookUvacha\uvacha \renewcommand{\uvacha}[1]{\bookUvacha{\color{accent}\raisebox{.3ex}{\usebox{\kL}}\enspace\lowerby{2.9bp}{#1}\enspace\raisebox{.3ex}{\usebox{\kR}}}\nopagebreak[4]}
 \newcommand{\itxtocpage}[2]{\csgdef{itx@tp@#1}{#2}}   % the contents page that lists a chapter, noted on the previous run
 \newcommand{\startflower}{puja:\arabic{pujano}}
 \newcommand{\indexflower}{\ifcsdef{itx@tp@\arabic{pujano}}{page.\csuse{itx@tp@\arabic{pujano}}}{puja:\arabic{pujano}}}   % a separate puja has no contents page

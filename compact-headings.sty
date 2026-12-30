@@ -1,9 +1,18 @@
 %% compact-headings.sty -- one-line ornate headings for the routine books: maroon, bold, a small gold leaf on each side.
 %% Load it in the master file after the preamble:   \usepackage{../itihaasa-styles/compact-headings}
-%% Only the look of \sect and \chapt changes; contents entries, bookmarks and running heads get the plain title as before.
+%% \usepackage[plaintitles]{...} leaves the titles as the book has them and changes only the small headings (\dnsub).
+%% Only the look of \sect, \chapt and \dnsub changes; contents entries, bookmarks and running heads get the plain title as before.
 %% Verses, text font and shloka.sty stay as they are.
 \ProvidesPackage{compact-headings}
-\RequirePackage{xcolor,pgfornament,fontspec}
+\RequirePackage{fontspec}
+% small headings: Adishila Bold, a step lighter than the titles; without it, Sanskrit 2003 thickened.  One too long for the line goes on two.
+\IfFontExistsTF{Adishila Bold}{\newfontfamily\subfont[Script=Devanagari,Mapping=tex-text,Scale=1.22]{Adishila Bold}}{\newfontfamily\subfont[Script=Devanagari,Mapping=tex-text,FakeBold=2]{Sanskrit 2003}}
+\renewcommand{\dnsub}[1]{\medskip\sbox0{\let\\\space\Large\subfont ॥\kern.03em#1\kern-.17em॥}%
+  \ht0=.94\ht0 \dp0=.78\dp0   % as tall as in shloka.sty, so pages break where they did
+  \centerline{\ifdim\wd0>\linewidth\parbox{\linewidth}{\centering\Large\subfont ॥\kern.03em#1\kern-.17em॥}\else\box0\fi}\nopagebreak[4]\smallskip}
+\newif\ifPlainTitles \DeclareOption{plaintitles}{\PlainTitlestrue}\ProcessOptions\relax
+\ifPlainTitles\expandafter\endinput\fi
+\RequirePackage{xcolor,pgfornament}
 \providecolor{accent}{HTML}{7A1C1C}\providecolor{gold}{HTML}{A67C2A}
 % Adishila Heavy (free to use and embed, https://adishila.com/font-license/); without it, Sanskrit 2003 thickened
 \IfFontExistsTF{Adishila Heavy}{\newfontfamily\titlefont[Script=Devanagari,Mapping=tex-text,Scale=1.15]{Adishila Heavy}}{\newfontfamily\titlefont[Script=Devanagari,Mapping=tex-text,FakeBold=2.5]{Sanskrit 2003}}
