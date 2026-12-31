@@ -33,7 +33,7 @@ from pathlib import Path
 here = Path.cwd()
 NUMBERED = re.compile(r'\{(.*)\}\s*%\s*(\d+(?:-\d+){1,2})(ab|cd)?\b.*$')
 ANNOTATED = re.compile(r'\{(.*)\}\{([०-९]+-[०-९]+-[०-९]+)\}\s*(?:%.*)?$')
-PLAIN = re.compile(r'\{(.*)\}\s*$')
+PLAIN = re.compile(r'\{(?!॥)(.*)\}\s*(?:%.*)?$')  # not the closing line, {॥इति ...॥}
 MARK = re.compile(r'\\footnotemark(?:\[[^\]]*\])?(?:\{\})?|\\hspace\*?\{[^}]*\}|॥[०-९]+॥')
 DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
 KANDAS = 'Bala', 'Ayodhya', 'Aranya', 'Kishkindha', 'Sundara', 'Yuddha', 'Uttara'
@@ -50,16 +50,20 @@ def alike(ours, want):
 
 def verses(lines, kanda=''):
     """(number, half, [(line number, text)]) of each numbered verse; kanda completes a number that has only sarga-verse"""
-    at = []
-    for n, l in enumerate(lines):
-        if re.match(r'\s*\\\w*shloka\*?\s*$', l): at = []
-        m = ANNOTATED.match(l) or NUMBERED.match(l)
+    at, numbers = [], []
+    for n, l in enumerate(lines + ['']):
+        m = ANNOTATED.match(l) or NUMBERED.match(l) or PLAIN.match(l)
         if m:
-            k = m[2].translate(DIGITS)
-            yield (f'{kanda}-{k}' if kanda and k.count('-') == 1 else k), (m[3] if m.re is NUMBERED else None), at + [(n, m[1])]
-            at = []
-        elif m := PLAIN.match(l):
             at.append((n, m[1]))
+            if m.re is not PLAIN: numbers.append((m[2].translate(DIGITS), m[3] if m.re is NUMBERED else None, len(at)))
+            continue
+        # the lines have ended: with one number, wherever it stands, they are one verse; with more, each ends at its number
+        start = 0
+        for k, half, end in numbers:
+            if len(numbers) == 1: end = len(at)
+            yield (f'{kanda}-{k}' if kanda and k.count('-') == 1 else k), half, at[start:end]
+            start = end
+        at, numbers = [], []
 
 
 def copied(ours, want):
