@@ -63,4 +63,7 @@ In a master file:
 
 `sync_verses.py` keeps the verses of the stotra repositories the same as in the full texts. A correction is made in the full text; once a day each stotra repository copies the verses that have changed and pushes them to its default branch (its `.github/workflows/sync-verses.yml` calls the one here). It never writes a verse whose number looks wrong, or a word that carries a footnote: it reports them, and the run fails so that GitHub sends a mail. The head of the script describes the three small files each repository needs. PDFs are not built again.
 
-So far: the Vālmīki Rāmāyaṇa (`ValmikiRamayanam-GitaPress`) for `valmiki-ramayana-stotra-sudha`, `stotra-sangrahah` and `RamayanaRatnakara`.
+| Full text | Stotra repositories |
+|---|---|
+| `ValmikiRamayanam-GitaPress` | `valmiki-ramayana-stotra-sudha`, `stotra-sangrahah`, `RamayanaRatnakara` |
+| `AdhyatmaRamayanam` | `adhyatma-ramayana-stotra-sudha`, `stotra-sangrahah`, `RamayanaRatnakara` |

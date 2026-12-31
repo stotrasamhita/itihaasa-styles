@@ -8,19 +8,20 @@ differences are only shown. --names prints the full texts that are needed.
 
 The stotra repository holds three small files:
   source-files.tsv       which files take their verses from which full text (files, a pattern; source, or - for none).
-                         The first pattern that fits is used.
+                         The first pattern that fits is used. A third column gives the kanda, for files whose
+                         numbers are only sarga-verse (%1-44), as in the Adhyatma-Ramayana.
   source-exceptions.tsv  the verses that differ on purpose (file; verse, or *; reason). They are left alone.
   source-commit.txt      the state of each full text the verses were last copied from. Written here.
 
 A verse is found by its number: %kanda-sarga-verse after it, with ab or cd for a half, or the printed number of an
 \\anno...shloka. A verse made of the second half of one and the first half of the next is found by the first number.
-Only the words of the verse are compared and copied: titles, colophons, notes, \\footnotemark and the zero-width marks
-stay as they are.
+Only the words of the verse are compared and copied: titles, colophons, notes, \\footnotemark, \\hspace, a number
+printed in the line (॥९५॥) and the zero-width marks stay as they are.
 
 Three things are only reported, never written, since they need an eye:
   another verse?   the text under that number is quite different, so the number may be wrong
   other lines      the verse is parted into lines differently
-  by hand          the word that changed carries a footnote
+  by hand          the word that changed carries a footnote or another such mark
 
 Exit code: 0 all the same, 3 something is left to do, 1 the script could not run."""
 import re
@@ -30,11 +31,12 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 here = Path.cwd()
-NUMBERED = re.compile(r'\{(.*)\}\s*%\s*(\d+-\d+-\d+)(ab|cd)?\b.*$')
+NUMBERED = re.compile(r'\{(.*)\}\s*%\s*(\d+(?:-\d+){1,2})(ab|cd)?\b.*$')
 ANNOTATED = re.compile(r'\{(.*)\}\{([०-९]+-[०-९]+-[०-९]+)\}\s*(?:%.*)?$')
 PLAIN = re.compile(r'\{(.*)\}\s*$')
-MARK = re.compile(r'\\footnotemark(?:\[[^\]]*\])?(?:\{\})?')
+MARK = re.compile(r'\\footnotemark(?:\[[^\]]*\])?(?:\{\})?|\\hspace\*?\{[^}]*\}|॥[०-९]+॥')
 DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
+KANDAS = 'Bala', 'Ayodhya', 'Aranya', 'Kishkindha', 'Sundara', 'Yuddha', 'Uttara'
 LIKE = 0.6  # below this the two are taken for different verses
 
 
@@ -46,21 +48,22 @@ def alike(ours, want):
     return SequenceMatcher(None, bare(''.join(ours)), ''.join(want), autojunk=False).ratio()
 
 
-def verses(lines):
-    """(number, half, [(line number, text)]) of each numbered verse"""
+def verses(lines, kanda=''):
+    """(number, half, [(line number, text)]) of each numbered verse; kanda completes a number that has only sarga-verse"""
     at = []
     for n, l in enumerate(lines):
         if re.match(r'\s*\\\w*shloka\*?\s*$', l): at = []
         m = ANNOTATED.match(l) or NUMBERED.match(l)
         if m:
-            yield m[2].translate(DIGITS), (m[3] if m.re is NUMBERED else None), at + [(n, m[1])]
+            k = m[2].translate(DIGITS)
+            yield (f'{kanda}-{k}' if kanda and k.count('-') == 1 else k), (m[3] if m.re is NUMBERED else None), at + [(n, m[1])]
             at = []
         elif m := PLAIN.match(l):
             at.append((n, m[1]))
 
 
 def copied(ours, want):
-    """want, with the marks of ours; None if a word that carries a footnote has changed"""
+    """want, with the marks of ours; None if a word that carries a mark has changed"""
     a, b = ours.split(' '), want.split(' ')
     out = []
     for op, i, j, k, l in SequenceMatcher(None, [bare(w) for w in a], b, autojunk=False).get_opcodes():
@@ -77,10 +80,13 @@ def table(name):
 
 def read_source(folder):
     master = {}
-    for f in sorted(folder.glob('TeX/*/*.tex')):
-        for k, _, at in verses(f.read_text(encoding='utf-8').splitlines()):
+    # one file a sarga, with the whole number in it; or one file a kanda, with sarga-verse
+    files = [(f, '') for f in sorted(folder.glob('TeX/*/*.tex'))] or [
+        (folder / 'TeX' / f'{name}Kanda.tex', n) for n, name in enumerate(KANDAS, 1)]
+    for f, kanda in files:
+        for k, _, at in verses(f.read_text(encoding='utf-8').splitlines(), kanda):
             if k in master: sys.exit(f'{k} stands twice in {folder}')
-            master[k] = [t for _, t in at]
+            master[k] = [bare(t) for _, t in at]
     if not master: sys.exit(f'no verses in {folder}')
     return master
 
@@ -91,18 +97,18 @@ def main():
     sources = here.parent
     if '--sources' in args:
         i = args.index('--sources'); sources = Path(args[i + 1]).resolve(); del args[i:i + 2]
-    patterns = [(r[0], r[1]) for r in table('source-files.tsv')]
+    patterns = [(r[0], r[1], r[2] if len(r) > 2 else '') for r in table('source-files.tsv')]
     if not patterns: sys.exit('no source-files.tsv here')
-    names = sorted({s for _, s in patterns if s != '-'})
+    names = sorted({s for _, s, _ in patterns if s != '-'})
     if '--names' in args: print('\n'.join(names)); return 0
     masters = {s: read_source(sources / s) for s in names}
     exceptions = {(r[0], r[1]): False for r in table('source-exceptions.tsv')}
 
     listed = {}
-    for pattern, s in patterns:
+    for pattern, s, kanda in patterns:
         found = sorted(f for f in here.glob(pattern) if f.suffix == '.tex')
         if not found: sys.exit(f'source-files.tsv: nothing fits {pattern}')
-        for f in found: listed.setdefault(f, s)
+        for f in found: listed.setdefault(f, (s, kanda))
     if args:
         files = [Path(a).resolve() for a in args]
         for f in files:
@@ -110,16 +116,17 @@ def main():
     else:
         files = sorted(listed)
         for f in sorted(here.rglob('*.tex')):
-            if f not in listed and any(verses(f.read_text(encoding='utf-8', errors='replace').splitlines())):
+            if f not in listed and any(k.count('-') == 2 for k, _, _ in verses(f.read_text(encoding='utf-8', errors='replace').splitlines())):
                 print(f'{f.relative_to(here)}: numbered verses, but not in source-files.tsv')
 
     seen = excepted = lines_changed = todo = 0
     for f in files:
-        if listed[f] == '-': continue
-        master, name = masters[listed[f]], str(f.relative_to(here))
+        s, kanda = listed[f]
+        if s == '-': continue
+        master, name = masters[s], str(f.relative_to(here))
         if (name, '*') in exceptions: exceptions[name, '*'] = True; continue
         lines = f.read_text(encoding='utf-8').split('\n'); changed = 0
-        for k, half, at in verses(lines):
+        for k, half, at in verses(lines, kanda):
             seen += 1
             ours = [t for _, t in at]
             want = master.get(k)
