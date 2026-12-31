@@ -1,0 +1,49 @@
+# Called once a day by the stotra repositories (their .github/workflows/sync-verses.yml). It copies the verses that have
+# changed in the full texts and pushes them straight to the calling repository's default branch.
+# The run fails, so that GitHub sends a mail, when a verse is left that must be looked at by hand.
+name: Sync verses
+on:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: book
+      - name: Get the script and the full texts
+        run: |
+          git clone -q --depth 1 https://github.com/stotrasamhita/itihaasa-styles.git
+          cd book
+          python3 ../itihaasa-styles/sync_verses.py --names > ../names
+          while read -r name; do
+            git clone -q --depth 1 "https://github.com/stotrasamhita/$name.git" "../$name"
+          done < ../names
+      - name: Copy the verses that changed
+        id: copy
+        working-directory: book
+        run: |
+          code=0
+          python3 ../itihaasa-styles/sync_verses.py --write > ../report || code=$?
+          cat ../report
+          { echo '```'; cat ../report; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != 0 ] && [ "$code" != 3 ]; then exit "$code"; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Commit and push
+        working-directory: book
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo 'nothing has changed'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          { echo 'Verses copied again from the full text'; echo; cat source-commit.txt; } | git commit -q -F -
+          git push
+      - name: Anything left to do by hand?
+        if: steps.copy.outputs.code == '3'
+        run: |
+          echo '::error::Some verses must be looked at by hand: see the summary of this run'
+          exit 1
