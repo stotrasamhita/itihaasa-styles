@@ -59,6 +59,19 @@ In a master file:
 - `\def\ItihaasaShloka{hypershloka}` before the style is loaded names the book's own verse macros, if they are not in `shloka.sty` (Gītā words).
 - `\inputbook{file}` reads a source file and recognises its closing line (`॥इति …॥`), so the sources need no changes.
 
+## Corrections from the review site
+
+`apply_corrections.py` takes the editor's corrections from [lipi-dṛṣṭi](https://stotrasamhita.github.io/lipi-drishti/stotrasamhita/) and puts them into the text. In a clone of any text that has a page there:
+
+```
+python3 ../itihaasa-styles/apply_corrections.py            # shows what it would change
+python3 ../itihaasa-styles/apply_corrections.py --write    # changes the files
+```
+
+Every such repository also runs it once a day, and pushes: its `.github/workflows/apply-corrections.yml` calls the one here. "Run workflow" on its Actions page does it at once. What it leaves alone, and why, is listed in the summary of the run. How questions get onto the site: [`review/stotrasamhita/README.md`](https://github.com/stotrasamhita/lipi-drishti/blob/main/review/stotrasamhita/README.md) in lipi-drishti.
+
+The order, each night: corrections into the texts, the review pages built again from the texts, then the verses below into the stotra books.
+
 ## Verses taken from the full texts
 
 `sync_verses.py` keeps the verses of the stotra repositories the same as in the full texts. A correction is made in the full text; once a day each stotra repository copies the verses that have changed and pushes them to its default branch (its `.github/workflows/sync-verses.yml` calls the one here). It never writes a verse whose number looks wrong, or a word that carries a footnote: it reports them, and the run fails so that GitHub sends a mail. The head of the script describes the three small files each repository needs. PDFs are not built again.

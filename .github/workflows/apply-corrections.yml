@@ -1,0 +1,48 @@
+# Called once a day by every repository that has a page on the review site (their .github/workflows/apply-corrections.yml),
+# and whenever "Run workflow" is pressed there. It puts the editor's corrections into the text and pushes them straight to that
+# repository's default branch. See apply_corrections.py.
+name: Apply corrections
+on:
+  workflow_call:
+    inputs:
+      after:
+        description: A command to run when a text has changed, for the files made from it
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: book
+      - name: Put the corrections into the text
+        working-directory: book
+        run: |
+          git clone -q --depth 1 https://github.com/stotrasamhita/itihaasa-styles.git ../itihaasa-styles
+          code=0
+          python3 ../itihaasa-styles/apply_corrections.py --write > ../report || code=$?
+          cat ../report
+          { echo '```'; cat ../report; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != 0 ] && [ "$code" != 3 ]; then exit "$code"; fi
+      - name: Make the files that come from it
+        if: inputs.after != ''
+        working-directory: book
+        env:
+          AFTER: ${{ inputs.after }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo 'nothing has changed'; exit 0; fi
+          bash -euo pipefail -c "$AFTER"
+      - name: Commit and push
+        working-directory: book
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo 'nothing has changed'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          { echo 'Corrections from the review site'; echo; grep -vE '^(BY HAND|WAITS)' ../report; } | git commit -q -F -
+          git push
