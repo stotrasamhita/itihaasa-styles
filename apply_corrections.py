@@ -3,8 +3,8 @@
 
 Run it in a clone of the text's own repository:
 
-    python3 ../itihaasa-styles/apply_corrections.py            shows what it would change
-    python3 ../itihaasa-styles/apply_corrections.py --write    changes the files
+    python3 ../stotra-utils/apply_corrections.py            shows what it would change
+    python3 ../stotra-utils/apply_corrections.py --write    changes the files
 
 It works for every text that has a page on https://stotrasamhita.github.io/lipi-drishti/stotrasamhita/ and looks up by itself
 which pages belong to this repository. lipi-drishti is used from the folder beside this one, or downloaded for the run; the
@@ -33,7 +33,7 @@ def repo_name(repo):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--repo", default=".", help="the clone of the text (this folder)")
-    ap.add_argument("--lipi", help="a clone of lipi-drishti (the folder beside itihaasa-styles, if it is there)")
+    ap.add_argument("--lipi", help="a clone of lipi-drishti (the folder beside stotra-utils, if it is there)")
     ap.add_argument("--write", action="store_true", help="change the files; without it, only show")
     a = ap.parse_args()
     beside = Path(__file__).resolve().parent.parent / "lipi-drishti"

@@ -17,9 +17,9 @@ jobs:
           path: book
       - name: Get the script and the full texts
         run: |
-          git clone -q --depth 1 https://github.com/stotrasamhita/itihaasa-styles.git
+          git clone -q --depth 1 https://github.com/stotrasamhita/stotra-utils.git
           cd book
-          python3 ../itihaasa-styles/sync_verses.py --names > ../names
+          python3 ../stotra-utils/sync_verses.py --names > ../names
           while read -r name; do
             git clone -q --depth 1 "https://github.com/stotrasamhita/$name.git" "../$name"
           done < ../names
@@ -28,7 +28,7 @@ jobs:
         working-directory: book
         run: |
           code=0
-          python3 ../itihaasa-styles/sync_verses.py --write > ../report || code=$?
+          python3 ../stotra-utils/sync_verses.py --write > ../report || code=$?
           cat ../report
           { echo '```'; cat ../report; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" != 0 ] && [ "$code" != 3 ]; then exit "$code"; fi

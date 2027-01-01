@@ -23,9 +23,9 @@ jobs:
       - name: Put the corrections into the text
         working-directory: book
         run: |
-          git clone -q --depth 1 https://github.com/stotrasamhita/itihaasa-styles.git ../itihaasa-styles
+          git clone -q --depth 1 https://github.com/stotrasamhita/stotra-utils.git ../stotra-utils
           code=0
-          python3 ../itihaasa-styles/apply_corrections.py --write > ../report || code=$?
+          python3 ../stotra-utils/apply_corrections.py --write > ../report || code=$?
           cat ../report
           { echo '```'; cat ../report; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" != 0 ] && [ "$code" != 3 ]; then exit "$code"; fi

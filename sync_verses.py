@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep the verses of a stotra repository the same as in the full texts they come from.
 
-usage, in the stotra repository:  python3 ../itihaasa-styles/sync_verses.py [--write] [--sources ..] [file.tex ...]
+usage, in the stotra repository:  python3 ../stotra-utils/sync_verses.py [--write] [--sources ..] [file.tex ...]
 
 --sources is the folder that holds the full texts (by default the one beside this repository). Without --write the
 differences are only shown. --names prints the full texts that are needed.

@@ -1,10 +1,10 @@
-# itihaasa-styles
+# stotra-utils
 
 The ornate Kindle Scribe design shared by the itihāsa books. Keep this folder beside the book repositories: each master loads it with
 
 ```tex
 \documentclass[oneside,12pt]{book}
-\usepackage{../itihaasa-styles/itihaasa}
+\usepackage{../stotra-utils/itihaasa}
 ```
 
 `itihaasa.sty` draws the title pages, headings, colophons, indexes, heads and feet. Verses are always set by the book's own `shloka.sty`, unmodified.
@@ -32,9 +32,9 @@ Titles and headings are set in Adishila Heavy, small headings in Adishila Bold (
 Needs XeLaTeX (TeX Live 2023 was used) with `pgfornament`, the fonts Sanskrit 2003, [Adishila](https://adishila.com/) (Heavy for the titles, Bold for the small headings) and EB Garamond (in `/usr/share/fonts/truetype/ebgaramond/`), `pdftotext`, and Python 3 with `pypdf`. Clone this repository and the book's repository side by side, then run from here:
 
 ```
-git clone https://github.com/stotrasamhita/itihaasa-styles.git
+git clone https://github.com/stotrasamhita/stotra-utils.git
 git clone https://github.com/stotrasamhita/gita.git
-cd itihaasa-styles
+cd stotra-utils
 bash build.sh gita mbh04      # only these
 bash build.sh                 # every proofread book
 ```
@@ -53,7 +53,7 @@ In a master file:
 
 - The three closing flowers are links: the big one opens the index page that lists the chapter, the small ones the start of the chapter. In Puja-vidhanam, `\hyperref[label]{\closesection}` in a source sends the small flowers to that label instead.
 - `\VerseTotalstrue` prints, above each closing line, the number of verses in the section, in the kāṇḍa or parva so far, and in the book so far (`\SectionLoc` is its first word, `सर्गे` or `अध्याये`).
-- `\input{../itihaasa-styles/ramayana-dhyana}` puts a dhyāna-śloka on each kāṇḍa's title page (the three Vālmīki editions); `\kandadhyana{number}{line}{line}` sets one.
+- `\input{../stotra-utils/ramayana-dhyana}` puts a dhyāna-śloka on each kāṇḍa's title page (the three Vālmīki editions); `\kandadhyana{number}{line}{line}` sets one.
 - `\RunOnfalse` starts every section on a new page (Gītā, Ratnākara); otherwise sections follow on.
 - `\ListSectionstrue` gives a contents list by name; otherwise each part gets a grid of numbers.
 - `\def\ItihaasaShloka{hypershloka}` before the style is loaded names the book's own verse macros, if they are not in `shloka.sty` (Gītā words).
@@ -64,8 +64,8 @@ In a master file:
 `apply_corrections.py` takes the editor's corrections from [lipi-dṛṣṭi](https://stotrasamhita.github.io/lipi-drishti/stotrasamhita/) and puts them into the text. In a clone of any text that has a page there:
 
 ```
-python3 ../itihaasa-styles/apply_corrections.py            # shows what it would change
-python3 ../itihaasa-styles/apply_corrections.py --write    # changes the files
+python3 ../stotra-utils/apply_corrections.py            # shows what it would change
+python3 ../stotra-utils/apply_corrections.py --write    # changes the files
 ```
 
 Every such repository also runs it once a day, and pushes: its `.github/workflows/apply-corrections.yml` calls the one here. "Run workflow" on its Actions page does it at once. What it leaves alone, and why, is listed in the summary of the run. How questions get onto the site: [`review/stotrasamhita/README.md`](https://github.com/stotrasamhita/lipi-drishti/blob/main/review/stotrasamhita/README.md) in lipi-drishti.
