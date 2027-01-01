@@ -1,6 +1,8 @@
 # stotra-utils
 
-The ornate Kindle Scribe design shared by the itihāsa books. Keep this folder beside the book repositories: each master loads it with
+What the StotraSamhita repositories share (called `itihaasa-styles` until 2027-01-01): the ornate Kindle Scribe design of the itihāsa books, and the scripts that [bring corrections from the review site into the texts](#corrections-from-the-review-site) and [copy verses from the full texts into the stotra books](#verses-taken-from-the-full-texts).
+
+For the design, keep this folder beside the book repositories: each master loads it with
 
 ```tex
 \documentclass[oneside,12pt]{book}
