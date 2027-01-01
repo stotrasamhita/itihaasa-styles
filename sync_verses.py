@@ -14,7 +14,8 @@ The stotra repository holds three small files:
   source-commit.txt      the state of each full text the verses were last copied from. Written here.
 
 A verse is found by its number: %kanda-sarga-verse after it, with ab or cd for a half, or the printed number of an
-\\anno...shloka. A verse made of the second half of one and the first half of the next is found by the first number.
+\\anno...shloka. A prose passage is one line with its number, bare or in \\gadyam{}. A verse made of the second half
+of one and the first half of the next is found by the first number.
 Only the words of the verse are compared and copied: titles, colophons, notes, \\footnotemark, \\hspace, a number
 printed in the line (॥९५॥) and the zero-width marks stay as they are.
 
@@ -34,6 +35,7 @@ here = Path.cwd()
 NUMBERED = re.compile(r'\{(.*)\}\s*%\s*(\d+(?:-\d+){1,2})(ab|cd)?\b.*$')
 ANNOTATED = re.compile(r'\{(.*)\}\{([०-९]+-[०-९]+-[०-९]+)\}\s*(?:%.*)?$')
 PLAIN = re.compile(r'\{(?!॥)(.*)\}\s*(?:%.*)?$')  # not the closing line, {॥इति ...॥}
+PROSE = re.compile(r'(?:\\gadyam\{)?((?!\\(?!hspace)|[{}%]).*?)\}?\s*%\s*(\d+-\d+-\d+)\s*$')  # one passage on one line
 MARK = re.compile(r'\\footnotemark(?:\[[^\]]*\])?(?:\{\})?|\\hspace\*?\{[^}]*\}|॥[०-९]+॥')
 DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
 KANDAS = 'Bala', 'Ayodhya', 'Aranya', 'Kishkindha', 'Sundara', 'Yuddha', 'Uttara'
@@ -64,6 +66,8 @@ def verses(lines, kanda=''):
             yield (f'{kanda}-{k}' if kanda and k.count('-') == 1 else k), half, at[start:end]
             start = end
         at, numbers = [], []
+        m = PROSE.match(l)
+        if m: yield m[2], None, [(n, m[1])]
 
 
 def copied(ours, want):
@@ -153,7 +157,7 @@ def main():
                 new = copied(t, w)
                 print(f'{place}{"  by hand" if new is None else ""}\n   here   {t}\n   source {w}')
                 if new is None or not write: todo += 1; continue
-                lines[n] = lines[n].replace('{' + t + '}', '{' + new + '}', 1); changed += 1
+                lines[n] = lines[n].replace(t, new, 1); changed += 1
         if changed: f.write_text('\n'.join(lines), encoding='utf-8'); lines_changed += changed
     if not args:
         for (file, verse), used in exceptions.items():
